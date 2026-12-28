@@ -1,21 +1,20 @@
 /**
  * Let's Cook Technologies. A company, built with a team — not a solo
- * side project. Capabilities are taken from what the site actually
- * offers plus what the team actually builds. No client names, no
- * numbers: none are published, and inventing them is how a portfolio
- * starts lying.
+ * side project. Services are the ones the company lists on
+ * letscooktech.com. Its client numbers are deliberately not repeated
+ * here: they belong to the company's own page, not to one person's
+ * portfolio.
  */
 
 export const LETSCOOK = {
   name: "Let's Cook Technologies",
   tagline: "Build Beyond Ideas",
+  line: "Fresh software, served hot.",
   url: "https://letscooktech.com/",
-  since: "2026",
   audience: "Businesses, startups and students",
 } as const;
 
 export interface Capability {
-  n: string;
   title: string;
   blurb: string;
   detail: string[];
@@ -23,53 +22,66 @@ export interface Capability {
 
 export const CAPABILITIES: Capability[] = [
   {
-    n: "01",
     title: "Websites",
-    blurb: "Modern sites built to be used, not just launched.",
+    blurb: "Business sites and portfolios that load quickly and look sharp.",
     detail: [
-      "React and Next.js front ends",
-      "Node and Express APIs behind them",
-      "Deployed, monitored, iterated",
+      "Responsive on all devices",
+      "SEO-ready structure",
+      "Fast, clean code",
     ],
   },
   {
-    n: "02",
-    title: "Mobile Apps",
-    blurb: "Android and iOS, from one codebase where it makes sense.",
+    title: "Mobile apps",
+    blurb: "Android and iOS, built from one codebase.",
     detail: [
-      "React Native and Expo",
-      "Native APIs when the platform demands it",
-      "Shipped to real devices, not simulators",
+      "Real-time data",
+      "Push notifications and offline mode",
+      "Play Store and App Store support",
     ],
   },
   {
-    n: "03",
-    title: "AI Agents",
-    blurb: "Systems that take an instruction and carry it through.",
+    title: "Applications",
+    blurb: "Dashboards, portals, billing systems and internal tools.",
     detail: [
-      "LLM integration against real data",
-      "Retrieval so answers stay grounded",
-      "Multi-step tool use, not single prompts",
+      "Role-based access",
+      "APIs and integrations",
+      "Built to scale",
     ],
   },
   {
-    n: "04",
-    title: "Automation",
-    blurb: "The work nobody should be doing by hand any more.",
+    title: "UI / UX design",
+    blurb: "A rough idea, turned into something clear and usable.",
     detail: [
-      "Workflow pipelines in n8n",
-      "Scheduled jobs and digests",
-      "Systems that talk to each other",
+      "Wireframes and prototypes",
+      "Design systems",
+      "Usability-first layouts",
     ],
   },
   {
-    n: "05",
-    title: "SEO",
-    blurb: "Being findable, from the markup upward.",
+    title: "AI ads",
+    blurb: "Video and image ads made with AI and finished by people.",
     detail: [
-      "Semantic structure and metadata",
-      "Performance as a ranking input",
-      "Content that answers real queries",
+      "AI video and image ads",
+      "Copy that matches the brand",
+      "Sized for Instagram, YouTube and Meta",
+    ],
+  },
+  {
+    title: "Student projects",
+    blurb: "Final-year builds, with everything needed to defend them.",
+    detail: [
+      "Source code and documentation",
+      "Live demo setup",
+      "One-to-one explanation",
+    ],
+  },
+  {
+    title: "Support",
+    blurb: "Still there after launch.",
+    detail: [
+      "Hosting and domain setup",
+      "Monitoring and backups",
+      "Ongoing improvements",
     ],
   },
 ];

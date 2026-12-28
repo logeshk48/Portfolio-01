@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Wordmark from "./Wordmark";
 import { EMAIL, LIVE_SOCIALS } from "@/lib/contact";
 
 const NAV: [string, string][] = [
@@ -13,8 +14,8 @@ export default function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="border-t border-line/70 px-(--gut) py-14">
-      <div className="mx-auto max-w-[1180px]">
+    <footer className="overflow-hidden px-(--gut) pb-6 pt-14">
+      <div>
         <div className="flex flex-wrap items-start justify-between gap-10">
           <div>
             <p className="caps text-[15px] text-text">
@@ -51,7 +52,7 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="mt-12 flex flex-wrap items-center justify-between gap-4 border-t border-line/70 pt-7">
+        <div className="mt-14 flex flex-wrap items-center justify-between gap-4">
           <p className="label">&copy; {year} Logesh K</p>
           <Link
             href={`mailto:${EMAIL}`}
@@ -61,6 +62,8 @@ export default function Footer() {
           </Link>
           <p className="label max-sm:hidden">Tamil Nadu, India</p>
         </div>
+
+        <Wordmark />
       </div>
     </footer>
   );

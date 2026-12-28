@@ -1,5 +1,4 @@
 import Link from "next/link";
-import Nav from "@/components/ui/Nav";
 import ScrollMeter from "./ScrollMeter";
 import ScrollScene from "./ScrollScene";
 
@@ -113,7 +112,8 @@ export default function Hero() {
       />
 
       <div className={shell}>
-        <Nav />
+        {/* the nav is fixed to the page; this holds its place */}
+        <div className="h-[44px] shrink-0" aria-hidden />
 
         <div
           className="flex flex-1 items-center max-lg:items-end max-lg:pb-6"
@@ -187,26 +187,28 @@ export default function Hero() {
           </div>
         </div>
 
-        <div
-          className={`${foot} rise`}
-          style={{ "--d": "1120ms" } as React.CSSProperties}
-        >
-          <div className="flex flex-wrap gap-[10px]" style={fadeOut}>
-            <Link href="#work" className={btnSolid}>
-              <span>See my work</span>
-              <span className="arw" aria-hidden>
-                &#8594;
-              </span>
-            </Link>
-            <Link href="#contact" className={btn}>
-              <span>Get in touch</span>
-              <span className="arw" aria-hidden>
-                &#8599;
-              </span>
-            </Link>
-          </div>
+        <div className="hero-foot">
+          <div
+            className={`${foot} rise`}
+            style={{ "--d": "1120ms" } as React.CSSProperties}
+          >
+            <div className="flex flex-wrap gap-[10px]" style={fadeOut}>
+              <Link href="#work" className={btnSolid}>
+                <span>See my work</span>
+                <span className="arw" aria-hidden>
+                  &#8594;
+                </span>
+              </Link>
+              <Link href="#contact" className={btn}>
+                <span>Get in touch</span>
+                <span className="arw" aria-hidden>
+                  &#8599;
+                </span>
+              </Link>
+            </div>
 
-          <ScrollMeter />
+            <ScrollMeter />
+          </div>
         </div>
       </div>
     </ScrollScene>

@@ -91,7 +91,7 @@ export default function ScrollScene({
     >
       <div
         ref={sticky}
-        className="sticky top-0 h-svh overflow-hidden"
+        className="hero-pin sticky top-0 h-svh overflow-hidden"
         style={{ "--p": "0" } as React.CSSProperties}
       >
         <div className="absolute inset-0" aria-hidden>

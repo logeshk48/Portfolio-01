@@ -3,72 +3,85 @@
 import { useEffect, useRef } from "react";
 import { useCapability } from "@/lib/useCapability";
 
-type State = "default" | "link" | "text";
-
 /**
- * Probe cursor. A ring that lags behind a dot — the ring lerps, the dot
- * tracks 1:1, so fast movement stretches them apart like a scope trace
- * catching up to a signal.
+ * Light that follows the pointer.
+ *
+ * The native cursor stays. Two soft layers trail it at different lags,
+ * so fast movement smears them apart and settling pulls them back
+ * together. Styling lives under .glow in globals.css.
  */
 export default function Cursor() {
-  const root = useRef<HTMLDivElement>(null);
-  const dot = useRef<HTMLDivElement>(null);
+  const near = useRef<HTMLDivElement>(null);
+  const far = useRef<HTMLDivElement>(null);
   const { reducedMotion, ready } = useCapability();
 
   useEffect(() => {
     if (!ready || reducedMotion) return;
     if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
 
-    const el = root.current;
-    const dotEl = dot.current;
-    if (!el || !dotEl) return;
+    const a = near.current;
+    const b = far.current;
+    if (!a || !b) return;
 
-    document.documentElement.classList.add("has-cursor");
-
-    const target = { x: innerWidth / 2, y: innerHeight / 2 };
-    const ring = { x: target.x, y: target.y };
+    const target = { x: 0, y: 0 };
+    const pa = { x: 0, y: 0 };
+    const pb = { x: 0, y: 0 };
     let frame = 0;
+    let seen = false;
 
-    const setState = (s: State) => el.setAttribute("data-state", s);
+    const show = (on: boolean) => {
+      a.dataset.on = String(on);
+      b.dataset.on = String(on);
+    };
+
+    const tick = () => {
+      pa.x += (target.x - pa.x) * 0.3;
+      pa.y += (target.y - pa.y) * 0.3;
+      pb.x += (target.x - pb.x) * 0.1;
+      pb.y += (target.y - pb.y) * 0.1;
+      a.style.transform = `translate3d(${pa.x}px, ${pa.y}px, 0)`;
+      b.style.transform = `translate3d(${pb.x}px, ${pb.y}px, 0)`;
+
+      // once both layers have caught up there is nothing left to draw
+      const gap = Math.abs(target.x - pb.x) + Math.abs(target.y - pb.y);
+      frame = gap > 0.3 ? requestAnimationFrame(tick) : 0;
+    };
 
     const onMove = (e: PointerEvent) => {
       target.x = e.clientX;
       target.y = e.clientY;
-      el.setAttribute("data-hidden", "false");
 
-      const hit = e.target as HTMLElement | null;
-      if (!hit?.closest) return;
-      if (hit.closest("a, button, [role='option'], [data-cursor='link']")) setState("link");
-      else if (hit.closest("input, textarea, [data-cursor='text']")) setState("text");
-      else setState("default");
+      if (!seen) {
+        seen = true;
+        Object.assign(pa, target);
+        Object.assign(pb, target);
+      }
+      show(true);
+
+      const el = e.target as HTMLElement | null;
+      const hot = String(!!el?.closest?.("a, button, input, textarea, select"));
+      a.dataset.hot = hot;
+      b.dataset.hot = hot;
+
+      if (!frame) frame = requestAnimationFrame(tick);
     };
 
-    const onLeave = () => el.setAttribute("data-hidden", "true");
-
-    const tick = () => {
-      ring.x += (target.x - ring.x) * 0.16;
-      ring.y += (target.y - ring.y) * 0.16;
-      el.style.transform = `translate3d(${ring.x}px, ${ring.y}px, 0)`;
-      dotEl.style.transform = `translate3d(${target.x - ring.x}px, ${target.y - ring.y}px, 0)`;
-      frame = requestAnimationFrame(tick);
-    };
-    frame = requestAnimationFrame(tick);
+    const onLeave = () => show(false);
 
     window.addEventListener("pointermove", onMove, { passive: true });
-    document.addEventListener("pointerleave", onLeave);
+    document.documentElement.addEventListener("pointerleave", onLeave);
 
     return () => {
       cancelAnimationFrame(frame);
       window.removeEventListener("pointermove", onMove);
-      document.removeEventListener("pointerleave", onLeave);
-      document.documentElement.classList.remove("has-cursor");
+      document.documentElement.removeEventListener("pointerleave", onLeave);
     };
   }, [ready, reducedMotion]);
 
   return (
-    <div ref={root} className="cursor-root" data-state="default" data-hidden="true" aria-hidden>
-      <div className="cursor-ring" />
-      <div ref={dot} className="cursor-dot" />
+    <div aria-hidden>
+      <div ref={far} className="glow glow-far" />
+      <div ref={near} className="glow glow-near" />
     </div>
   );
 }

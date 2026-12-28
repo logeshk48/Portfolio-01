@@ -41,7 +41,7 @@ export const BEATS: Beat[] = [
     year: "2026",
     kicker: "And now",
     title: "Let's Cook",
-    body: "A technology company built with a team, alongside the day job. Websites, mobile apps and AI — for real clients.",
+    body: "A technology company built with a team, alongside the day job. Websites, mobile apps and AI.",
     where: "Let's Cook Technologies",
   },
 ];

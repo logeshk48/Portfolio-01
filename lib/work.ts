@@ -5,8 +5,8 @@
  * rather than a dead one.
  *
  * `tint` is each project's own accent, taken from its real design
- * system. It colours the frame behind the app icon, so the four rows
- * read as four different products rather than four empty boxes.
+ * system. It lights the whole screen the project sits on, so the four
+ * read as four different products.
  */
 
 export interface Project {
@@ -22,12 +22,21 @@ export interface Project {
   hard: string;
   tint: [string, string];
   links?: { live?: string; repo?: string };
-  shot?: string;
+  /** three screens, front one first */
+  shots: Shot[];
 }
 
-/** icons live at /img/work/<slug>.png — derived, never hand-wired */
-export function iconPath(slug: string): string {
-  return `/img/work/${slug}.png`;
+export interface Shot {
+  src: string;
+  label: string;
+}
+
+/** screens live at /img/work/shots/<slug>-1..3.webp */
+function shots(slug: string, labels: string[]): Shot[] {
+  return labels.map((label, i) => ({
+    src: `/img/work/shots/${slug}-${i + 1}.webp`,
+    label,
+  }));
 }
 
 export const WORK: Project[] = [
@@ -59,6 +68,7 @@ export const WORK: Project[] = [
     ],
     hard: "Isolating the AI behind a service layer. When one provider's free tier turned out to have zero quota, swapping the whole thing out was a five-line change in a single file — and when a model was later retired, moving its name to an environment variable meant no redeploy at all.",
     tint: ["#2A1B33", "#C9A24B"],
+    shots: shots("aegis", ["the home screen", "habits", "tasks"]),
     links: { live: "https://aegis-ivory.vercel.app/" },
   },
   {
@@ -78,7 +88,7 @@ export const WORK: Project[] = [
       "Achievements that unlock from real data, never from a counter",
     ],
     stack: [
-      "React 18",
+      "React 19",
       "Vite",
       "Firebase Auth",
       "Firestore",
@@ -87,6 +97,7 @@ export const WORK: Project[] = [
     ],
     hard: "Shipping a single-page app on GitHub Pages, which serves static files and knows nothing about client routes. HashRouter and a custom base path were the price of free hosting.",
     tint: ["#1A1A24", "#FF6B6B"],
+    shots: shots("fitlog", ["the body map", "stats", "the dashboard"]),
     links: { live: "https://logeshk48.github.io/fitlog/#/" },
   },
   {
@@ -105,9 +116,10 @@ export const WORK: Project[] = [
       "Category-wise expenses with month filters",
       "Admin panel for payments, rates, members and carry-over",
     ],
-    stack: ["React 19", "Vite", "Firebase Firestore", "React Router", "Vercel"],
+    stack: ["React 18", "Vite", "Firebase Firestore", "React Router", "Vercel"],
     hard: "The year rollover. On the first of January the app has to create next year's document, carry the closing balance forward and copy every member across — without anyone doing anything, and without touching the previous year's record.",
     tint: ["#05080A", "#22C55E"],
+    shots: shots("gcc", ["the squad", "club expenses", "the balance"]),
     links: {
       live: "https://gcc-app-ashy.vercel.app/#/",
       repo: "https://github.com/logeshk48/gcc-app",
@@ -139,6 +151,7 @@ export const WORK: Project[] = [
     ],
     hard: "Choosing structure before features. Every component paired with its own styles file, one central design system, a strict screens and services split — done up front, on a project that is still being built.",
     tint: ["#14121C", "#D4AF6A"],
+    shots: shots("corpus", ["insights", "safe to spend", "bills"]),
     links: { repo: "https://github.com/logeshk48/corpus" },
   },
 ];

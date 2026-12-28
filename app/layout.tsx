@@ -3,7 +3,9 @@ import Link from "next/link";
 import { Analytics } from "@vercel/analytics/next";
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
+import localFont from "next/font/local";
 import SmoothScroll from "@/components/providers/SmoothScroll";
+import Nav from "@/components/ui/Nav";
 import Cursor from "@/components/ui/Cursor";
 import "./globals.css";
 
@@ -15,7 +17,17 @@ const skipLink = [
   "focus:px-3 focus:py-2",
 ].join(" ");
 
-const fonts = `${GeistSans.variable} ${GeistMono.variable}`;
+// the LetsCook brand face, used only inside that section
+const comic = localFont({
+  src: "./fonts/luckiest-guy.woff2",
+  variable: "--font-comic",
+  display: "swap",
+  preload: false,
+});
+
+const fonts = [GeistSans.variable, GeistMono.variable, comic.variable].join(
+  " "
+);
 
 const clash =
   "https://api.fontshare.com/v2/css" +
@@ -30,7 +42,7 @@ const ogDescription =
   " AI-powered products, automation, and LetsCook.";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://logesh.dev"),
+  metadataBase: new URL("https://portfolio-01-tau-inky.vercel.app"),
   title: {
     default: "Logesh | Software Developer, AI Builder",
     template: "%s · Logesh",
@@ -65,6 +77,7 @@ export default function RootLayout({
         </Link>
 
         <Cursor />
+        <Nav />
         <SmoothScroll>{children}</SmoothScroll>
 
         {/* counts visits, not people — no cookies, no identity */}

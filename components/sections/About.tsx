@@ -20,8 +20,8 @@ import { BEATS, CREED } from "@/lib/about";
  */
 
 const head = [
-  "font-display text-[clamp(28px,3.6vw,48px)] font-semibold",
-  "uppercase tracking-[-0.03em] leading-none",
+  "font-display text-[clamp(32px,5vw,76px)] font-semibold",
+  "uppercase tracking-[-0.035em] leading-[0.94]",
 ].join(" ");
 
 const beatTitle = [
@@ -93,12 +93,20 @@ export default function About() {
         <div className="sticky top-0 flex h-svh flex-col justify-center overflow-hidden px-(--gut)">
           <div className="atmos" aria-hidden />
 
+          {/* the year rolls over behind the pages, on the same scroll */}
+          <div className="odo" aria-hidden>
+            <div className="odo-reel">
+              {BEATS.map((b) => (
+                <span key={b.year}>{b.year}</span>
+              ))}
+            </div>
+          </div>
+
           <div className="relative mx-auto w-full max-w-[1080px]">
             <div className="flex items-center gap-6">
               <h2 className={head}>
                 From <span className="ice">Circuits</span> To Code
               </h2>
-              <span className="h-px flex-1 bg-gradient-to-r from-line-hi to-transparent" />
             </div>
 
             <div className="beats relative mt-12 h-[clamp(330px,40vh,400px)]">
@@ -168,7 +176,7 @@ export default function About() {
               >
                 <span
                   className={`${creed} ${
-                    i === CREED.length - 1 ? "ice" : "text-muted/45"
+                    i === CREED.length - 1 ? "ice" : "text-text/55"
                   }`}
                 >
                   {line}
