@@ -297,11 +297,11 @@ export default function BallPit() {
 
   return (
     <div className="pit">
-      <h3 className="pit-title">
+      <h2 className="pit-title">
         What I want
         <br />
         to build
-      </h3>
+      </h2>
       <ul ref={pit} className="pit-floor">
         {INTERESTS.map((x) => (
           <li key={x} className="ball">

@@ -26,7 +26,6 @@ const ICONS: Record<string, Icon | undefined> = {
   "Express.js": si.siExpress,
   Python: si.siPython,
   MongoDB: si.siMongodb,
-  SQL: si.siMysql,
   Firebase: si.siFirebase,
   Git: si.siGit,
   GitHub: si.siGithub,

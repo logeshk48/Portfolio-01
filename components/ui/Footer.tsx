@@ -3,7 +3,7 @@ import Wordmark from "./Wordmark";
 import { EMAIL, LIVE_SOCIALS } from "@/lib/contact";
 
 const NAV: [string, string][] = [
-  ["Stack", "#stack"],
+  ["Skills", "#stack"],
   ["Work", "#work"],
   ["About", "#about"],
   ["LetsCook", "#letscook"],

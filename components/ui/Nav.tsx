@@ -17,7 +17,7 @@ import Link from "next/link";
  */
 
 const LINKS: [string, string][] = [
-  ["Stack", "stack"],
+  ["Skills", "stack"],
   ["Work", "work"],
   ["About", "about"],
   ["LetsCook", "letscook"],

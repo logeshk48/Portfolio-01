@@ -295,212 +295,6 @@ html.lenis body { height: auto; }
   to { stroke-dashoffset: 0; }
 }
 
-/* ── the panels ───────────────────────────────
-   Six slices, edge to edge, one open. Contiguous with hairline
-   dividers — gaps and rounded corners would turn the same thing back
-   into six boxes sitting near each other rather than one band.
-
-   flex-grow does all of it, and because flex-grow works on either
-   axis the same rules handle mobile: the container becomes a column
-   and the panels expand downward. No second component, no
-   breakpoint-specific state. */
-.panels {
-  flex: 1;
-  min-height: 0;
-  border-top: 1px solid rgba(140, 130, 220, 0.22);
-}
-
-.panel {
-  position: relative;
-  flex: 1 1 0;
-  min-width: 0;
-  overflow: hidden;
-  cursor: pointer;
-
-  /* buttons reset these three, and without them the panel content
-     would centre itself and lose the display face */
-  text-align: left;
-  font: inherit;
-  color: inherit;
-
-  background: transparent;
-  transition: flex-grow 0.9s var(--ease-slow);
-}
-
-/* the divider is a border on the slice itself, so it stays put while
-   its neighbours grow and shrink */
-.panel + .panel {
-  border-left: 1px solid rgba(140, 130, 220, 0.22);
-}
-
-.panel[data-on="true"] {
-  flex-grow: 5.4;
-}
-
-/* a hairline of cyan along the top edge of the open slice */
-.panel::after {
-  content: "";
-  position: absolute;
-  inset-inline: 18%;
-  top: 0;
-  height: 1px;
-  background: linear-gradient(
-    to right,
-    transparent,
-    rgba(99, 232, 255, 0.8),
-    transparent
-  );
-  opacity: 0;
-  transition: opacity 0.6s var(--ease-slow);
-}
-.panel[data-on="true"]::after {
-  opacity: 1;
-}
-
-/* the ghost: large, faint, and cropped by the slice itself, so a
-   narrow panel shows only a fragment of it */
-.panel-ghost {
-  position: absolute;
-  right: -26%;
-  bottom: -16%;
-  width: 230px;
-  height: 230px;
-  color: #63e8ff;
-  opacity: 0.05;
-  transition: opacity 0.7s var(--ease-slow);
-  pointer-events: none;
-}
-.panel[data-on="true"] .panel-ghost {
-  opacity: 0.09;
-}
-
-/* ── collapsed ────────────────────────────────
-   The name runs bottom-to-top, the direction that stays readable when
-   you tilt your head left — the convention every book spine follows. */
-.panel-spine {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 1.75rem;
-  padding-block: 2rem;
-  opacity: 1;
-  transition: opacity 0.4s var(--ease-slow);
-}
-.panel[data-on="true"] .panel-spine {
-  opacity: 0;
-  pointer-events: none;
-}
-
-.panel-vert {
-  writing-mode: vertical-rl;
-  transform: rotate(180deg);
-  color: #d5d2ee;
-  white-space: nowrap;
-  transition: color 0.5s var(--ease-slow);
-}
-.panel:hover .panel-vert {
-  color: #f2f1fa;
-}
-
-/* ── open ─────────────────────────────────────
-   Held at zero opacity rather than display:none, so the text never
-   reflows as the slice widens — it fades in once there is room. */
-.panel-face {
-  position: relative;
-  height: 100%;
-  padding: clamp(28px, 3vw, 52px);
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 0.5s var(--ease-slow);
-}
-.panel[data-on="true"] .panel-face {
-  opacity: 1;
-  pointer-events: auto;
-  transition-delay: 0.28s;
-}
-
-.panel[data-on="true"] .ink path {
-  animation: inkDraw 1.2s var(--ease-slow) 0.4s forwards;
-}
-
-.panel-item {
-  display: block;
-  font-family: var(--font-display);
-  font-size: clamp(17px, 1.5vw, 24px);
-  font-weight: 500;
-  letter-spacing: -0.005em;
-  padding-block: 7px;
-  color: #d5d2ee;
-  opacity: 0;
-  transform: translateY(8px);
-  transition:
-    opacity 0.5s var(--ease-slow),
-    transform 0.5s var(--ease-slow),
-    color 0.3s ease;
-}
-.panel-item:hover {
-  color: #f2f1fa;
-}
-.panel[data-on="true"] .panel-item {
-  opacity: 1;
-  transform: none;
-  transition-delay: calc(440ms + var(--i) * 55ms);
-}
-
-/* ── mobile: same rules, other axis ──────────── */
-@media (max-width: 1023px) {
-  .panels {
-    flex: none;
-  }
-  .panel {
-    flex: 0 0 auto;
-    height: 76px;
-    transition: height 0.8s var(--ease-slow);
-  }
-  .panel + .panel {
-    border-left: 0;
-    border-top: 1px solid rgba(140, 130, 220, 0.22);
-  }
-  .panel[data-on="true"] {
-    height: 440px;
-  }
-  .panel-spine {
-    flex-direction: row;
-    align-items: center;
-    justify-content: flex-start;
-    gap: 1rem;
-    padding-inline: var(--gut);
-    padding-block: 0;
-  }
-  .panel-vert {
-    writing-mode: horizontal-tb;
-    transform: none;
-  }
-  .panel-face {
-    padding-inline: var(--gut);
-  }
-}
-
-/* the title rises out of a clip instead of fading — a mask reveal
-   reads as deliberate where opacity reads as loading */
-.mask-line {
-  display: block;
-  overflow: hidden;
-  padding-bottom: 0.08em;
-}
-.mask-line > span {
-  display: block;
-  transform: translateY(110%);
-  transition: transform 1.1s var(--ease-slow);
-  transition-delay: var(--d, 0ms);
-}
-.reveal.in .mask-line > span {
-  transform: none;
-}
-
 /* ── the notepad ──────────────────────────────
    Pages hinge, they do not dissolve. Each card rotates away from its
    own top edge, so it lifts like a page off a spiral pad. The card
@@ -1043,64 +837,6 @@ select.field {
 }
 section:has(> div > .scroll-head) {
   overflow-x: clip;
-}
-
-/* ── the glass wall ───────────────────────────── */
-.stack-wall {
-  position: relative;
-  isolation: isolate;
-  display: flex;
-  flex-direction: column;
-  height: 100svh;
-  min-height: 600px;
-  margin-top: 12svh;
-}
-.glass-field {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  transition: opacity 0.8s linear;
-}
-.glass-field[data-live="true"] {
-  opacity: 1;
-}
-.stack-top {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 24px 60px;
-  padding: 92px var(--gut) 32px;
-}
-.stack-title {
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: clamp(52px, 9vw, 150px);
-  line-height: 0.84;
-  letter-spacing: -0.05em;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-.stack-lede {
-  max-width: 34ch;
-  font-size: 17px;
-  font-weight: 300;
-  line-height: 1.6;
-  color: #b9b6d6;
-}
-@media (max-width: 1023px) {
-  .stack-wall {
-    height: auto;
-    min-height: 0;
-    margin-top: 0;
-  }
-  .stack-top {
-    flex-direction: column;
-    align-items: flex-start;
-    padding-top: 110px;
-  }
 }
 
 /* ── the work deck ────────────────────────────── */
@@ -1704,6 +1440,284 @@ section:has(> div > .scroll-head) {
   color: #f2f1fa;
 }
 
+/* ── skills.zip ───────────────────────────────── */
+.zip {
+  --open: 0;
+  --away: 0;
+  position: relative;
+}
+.zip[data-live="true"] {
+  height: 420svh;
+}
+.zip-pin {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(
+      ellipse 60% 55% at 50% 34%,
+      rgba(124, 92, 255, 0.5),
+      transparent 72%
+    ),
+    radial-gradient(
+      ellipse 90% 70% at 50% 0%,
+      rgba(99, 232, 255, 0.13),
+      transparent 70%
+    );
+}
+.zip[data-live="true"] .zip-pin {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+}
+
+.zip-layer,
+.zip-shade {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 440px;
+  height: 290px;
+  margin: -145px 0 0 -220px;
+  will-change: transform;
+}
+.zip-layer {
+  transform-origin: 50% 100%;
+}
+.zip-shade {
+  height: 60px;
+  margin-top: -30px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(3, 3, 12, 0.85), transparent);
+}
+
+.zip-back {
+  z-index: 1;
+  border-radius: 34px;
+  background: linear-gradient(
+    168deg,
+    #a48dff 0%,
+    #6a48f5 26%,
+    #3a22ab 68%,
+    #24156e 100%
+  );
+  box-shadow:
+    inset 0 2px 1px rgba(255, 255, 255, 0.65),
+    inset 0 -20px 60px rgba(10, 5, 50, 0.55),
+    0 40px 90px -20px rgba(70, 40, 220, 0.55);
+  /* taller than the front, so a rim shows above it */
+  height: 312px;
+  margin-top: -167px;
+}
+
+.zip-front {
+  z-index: 3;
+  pointer-events: none;
+}
+.zip-glass {
+  position: absolute;
+  inset: 0;
+  clip-path: path(
+    "M0 30Q0 0 30 0H172Q188 0 198 11L215 30Q224 40 239 40H410Q440 40 440 70V260Q440 290 410 290H30Q0 290 0 260Z"
+  );
+  backdrop-filter: blur(11px) saturate(1.35);
+  background:
+    linear-gradient(
+      115deg,
+      rgba(255, 255, 255, 0.3) 0%,
+      rgba(255, 255, 255, 0.05) 30%,
+      transparent 52%
+    ),
+    linear-gradient(
+      to bottom,
+      rgba(140, 116, 255, 0.38),
+      rgba(48, 28, 150, 0.72)
+    );
+}
+.zip-edge {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.zip-name {
+  position: absolute;
+  left: 30px;
+  bottom: 44px;
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 50px;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  color: #fff;
+}
+.zip-meta {
+  position: absolute;
+  left: 32px;
+  bottom: 22px;
+  font-size: 14px;
+  line-height: 1;
+  color: rgba(255, 255, 255, 0.8);
+  opacity: calc(1 - var(--open) * 1.4);
+}
+
+/* a grid of six: solid colour, big names, every skill its own chip */
+.zip-card {
+  width: 400px;
+  max-width: 100%;
+}
+.zip[data-live="true"] .zip-card {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  will-change: transform;
+}
+.zip-card-in {
+  --bg: #2a1f74;
+  --fg: #fff;
+  --chip: rgba(255, 255, 255, 0.14);
+  min-height: 268px;
+  padding: 26px 26px 24px;
+  border-radius: 30px;
+  color: var(--fg);
+  background: radial-gradient(
+    ellipse 90% 80% at 12% 0%,
+    color-mix(in oklab, var(--bg) 78%, #fff),
+    var(--bg) 62%
+  );
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.5),
+    0 34px 60px -28px rgba(0, 0, 0, 0.95);
+  transition: transform 0.5s var(--ease-slow);
+}
+.zip-card:is(:nth-child(1), :nth-child(6)) .zip-card-in {
+  --bg: #6f4dff;
+  --chip: rgba(20, 5, 90, 0.34);
+}
+.zip-card:nth-child(2) .zip-card-in {
+  --bg: #f2f1fa;
+  --fg: #0a0a18;
+  --chip: rgba(44, 28, 130, 0.11);
+}
+.zip-card:nth-child(4) .zip-card-in {
+  --bg: #63e8ff;
+  --fg: #0a0a18;
+  --chip: rgba(4, 40, 70, 0.13);
+}
+@media (min-width: 1024px) {
+  .zip-card:nth-child(-n + 3) .zip-card-in {
+    min-height: 214px;
+  }
+}
+.zip-card h3 {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 39px;
+  line-height: 1;
+  letter-spacing: -0.045em;
+}
+.zip-card h3 svg {
+  flex: none;
+  width: 38px;
+  height: 38px;
+}
+.zip-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-top: 22px;
+}
+.zip-chips li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 33px;
+  padding-inline: 12px;
+  border-radius: 999px;
+  background: var(--chip);
+  font-size: 14.5px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.zip-chips svg {
+  flex: none;
+  width: 16px;
+  height: 16px;
+}
+@media (hover: hover) {
+  .zip-card[data-out="true"]:hover {
+    z-index: 9 !important;
+  }
+  .zip-card[data-out="true"]:hover .zip-card-in {
+    transform: translateY(-10px) scale(1.04);
+  }
+}
+
+@media (max-width: 1023px) {
+  .zip[data-live="true"] .zip-card {
+    width: min(calc(50vw - 17px), 340px);
+  }
+  .zip-card-in {
+    min-height: 0;
+    padding: 14px 14px 15px;
+    border-radius: 20px;
+  }
+  .zip-card h3 {
+    gap: 7px;
+    font-size: clamp(18px, 5vw, 26px);
+  }
+  .zip-card h3 svg {
+    width: 20px;
+    height: 20px;
+  }
+  /* no room for pills in half a phone: plain bold names instead */
+  .zip-chips {
+    margin-top: 10px;
+    gap: 1px 10px;
+  }
+  .zip-chips li {
+    height: auto;
+    padding: 0;
+    gap: 5px;
+    background: none;
+    font-size: 12.5px;
+    line-height: 1.45;
+  }
+  .zip-chips svg {
+    width: 12px;
+    height: 12px;
+  }
+}
+
+/* no script, or reduced motion: the folder's label, then the cards */
+.zip:not([data-live]) .zip-pin {
+  padding: 120px var(--gut) 90px;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: center;
+  gap: 40px;
+}
+.zip:not([data-live]) .zip-front {
+  position: relative;
+  left: auto;
+  top: auto;
+  margin: 0;
+  max-width: 100%;
+}
+.zip:not([data-live]) :is(.zip-back, .zip-shade, .zip-meta) {
+  display: none;
+}
+.zip:not([data-live]) .zip-cards {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 18px;
+}
+
 /* ── reduced motion ───────────────────────────── */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
@@ -1718,7 +1732,6 @@ section:has(> div > .scroll-head) {
   .atmos::after { animation: none; }
   .glow { display: none; }
 
-  .panel-item { opacity: 1; transform: none; }
 
   .hero-pin { clip-path: none; }
   .cook .cap { opacity: 1; }

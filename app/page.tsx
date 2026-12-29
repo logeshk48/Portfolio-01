@@ -1,5 +1,6 @@
 import Hero from "@/components/hero/Hero";
 import About from "@/components/sections/About";
+import BallPit from "@/components/sections/BallPit";
 import Contact from "@/components/sections/Contact";
 import LetsCook from "@/components/sections/LetsCook";
 import Stack from "@/components/sections/Stack";
@@ -15,6 +16,7 @@ export default function Home() {
         <Work />
         <About />
         <LetsCook />
+        <BallPit />
         <Contact />
       </main>
       <Footer />
