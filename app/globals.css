@@ -1188,92 +1188,322 @@ section:has(> div > .scroll-head) {
   font-size: 200px;
 }
 
-/* ── the ball pit ─────────────────────────────── */
-.pit {
+/* ── the player ───────────────────────────────── */
+.player {
   position: relative;
+  isolation: isolate;
   overflow: hidden;
-  border-top: 1px solid rgba(140, 130, 220, 0.22);
-}
-.pit-title {
-  position: absolute;
-  inset: clamp(48px, 9svh, 96px) var(--gut) auto;
-  font-family: var(--font-display);
-  font-weight: 600;
-  font-size: clamp(48px, 10.5vw, 190px);
-  line-height: 0.86;
-  letter-spacing: -0.05em;
-  text-transform: uppercase;
-  color: #2a2458;
-}
-.pit-floor {
-  position: relative;
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   align-items: center;
-  align-content: flex-end;
-  gap: 10px;
-  min-height: 92svh;
-  padding: 46svh var(--gut) 40px;
+  justify-content: space-between;
+  gap: 3svh;
+  height: 100svh;
+  min-height: 600px;
+  padding: clamp(84px, 11svh, 112px) 20px clamp(26px, 5svh, 48px);
+  color: #fff;
 }
-.pit-floor[data-live="true"] {
-  display: block;
-  height: 92svh;
-  padding: 0;
-  user-select: none;
+/* small covers, blown up and blurred. Each is only drawn once and then
+   faded, so changing the room costs almost nothing */
+.player-room {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background: #14110f;
 }
-.pit-floor[data-held="true"] {
-  cursor: grabbing;
+.player-room img {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 96px;
+  height: 96px;
+  max-width: none;
+  margin: -48px 0 0 -48px;
+  transform: scale(26);
+  filter: blur(8px) saturate(2.1) brightness(1.25);
+  opacity: 0;
+  transition: opacity 1.1s ease;
 }
-.ball {
-  --b: #17123c;
-  --c: #f2f1fa;
-  display: grid;
-  place-items: center;
-  padding: 14px 22px;
-  border-radius: 999px;
-  text-align: center;
-  font-family: var(--font-display);
-  font-weight: 600;
-  line-height: 1.05;
-  letter-spacing: -0.02em;
-  color: var(--c);
-  background: radial-gradient(
-    circle at 34% 26%,
-    color-mix(in oklab, var(--b) 72%, #fff),
-    var(--b) 46%,
-    color-mix(in oklab, var(--b) 72%, #05050d)
+.player-room img[data-on="true"] {
+  opacity: 1;
+}
+.player-room::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(10, 10, 24, 0.86),
+    rgba(10, 8, 12, 0) 22%,
+    rgba(10, 8, 12, 0) 78%,
+    rgba(10, 10, 24, 0.72)
   );
 }
-.ball:nth-child(3n + 1) {
-  --b: #63e8ff;
-  --c: #0a0a18;
+.player-title {
+  font-size: clamp(20px, 1.7vw, 26px);
+  font-weight: 500;
+  letter-spacing: -0.02em;
 }
-.ball:nth-child(3n + 2) {
-  --b: #7c5cff;
-  --c: #fff;
-}
-.ball:nth-child(3n) {
-  --b: #2b2468;
-}
-.ball:nth-child(5n) {
-  --b: #f2f1fa;
-  --c: #0a0a18;
-}
-.pit-floor[data-live="true"] .ball {
-  position: absolute;
-  top: 0;
-  left: 0;
-  padding: 0;
+
+.covers {
+  --w: min(70vw, 45svh, 420px);
+  position: relative;
+  width: var(--w);
+  height: calc(var(--w) * 1.27);
   cursor: grab;
-  /* a finger can still scroll the page past the balls */
   touch-action: pan-y;
+  user-select: none;
+}
+.covers[data-drag="true"] {
+  cursor: grabbing;
+}
+.cover {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 2.6% 2.6% 0;
+  border-radius: calc(var(--w) * 0.075);
+  text-align: center;
+  cursor: inherit;
+  background: linear-gradient(
+    to bottom,
+    rgba(90, 88, 88, 0.62),
+    rgba(118, 116, 116, 0.66)
+  );
+  backdrop-filter: blur(26px) saturate(1.5);
+  box-shadow: 0 40px 70px -30px rgba(0, 0, 0, 0.7);
   will-change: transform;
 }
-.pit-floor[data-live="true"] .ball > span {
-  width: 78%;
+/* light catches the top edge of the glass and runs out down the side */
+.cover::after,
+.dock::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1.2px;
+  border-radius: inherit;
+  background: linear-gradient(
+    160deg,
+    rgba(255, 255, 255, 0.85),
+    rgba(255, 255, 255, 0.2) 34%,
+    rgba(255, 255, 255, 0.1) 62%,
+    rgba(255, 255, 255, 0.5)
+  );
+  /* only the padding is painted, which leaves a hairline ring */
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  pointer-events: none;
 }
-.pit-floor[data-held="true"] .ball {
-  cursor: grabbing;
+.cover img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: calc(var(--w) * 0.056);
+  pointer-events: none;
+}
+.cover-name {
+  margin-top: 4.4%;
+  font-size: calc(var(--w) * 0.073);
+  font-weight: 500;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+.cover-line {
+  margin-top: 1%;
+  font-size: calc(var(--w) * 0.056);
+  line-height: 1.25;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.dock {
+  position: relative;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  width: min(880px, 100%);
+  height: 92px;
+  padding-inline: 34px;
+  border-radius: 999px;
+  background: rgba(120, 110, 104, 0.3);
+  backdrop-filter: blur(30px) saturate(1.6);
+}
+.dock-keys {
+  display: flex;
+  gap: 10px;
+}
+.dock-keys button {
+  display: grid;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  transition:
+    background-color 0.25s ease,
+    scale 0.2s ease;
+}
+.dock-keys button:hover,
+.dock-keys button[aria-expanded="true"] {
+  background: rgba(255, 255, 255, 0.16);
+}
+.dock-keys button:active {
+  scale: 0.9;
+}
+.dock-keys svg {
+  width: 29px;
+  height: 29px;
+  fill: #fff;
+  stroke: #fff;
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+.dock-keys svg.line {
+  width: 26px;
+  height: 26px;
+  fill: none;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+}
+
+.dock-now {
+  position: relative;
+  overflow: hidden;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  max-width: 370px;
+  height: 68px;
+  padding: 0 16px 4px 9px;
+  border-radius: 16px;
+  background: rgba(24, 18, 16, 0.66);
+}
+.dock-now img {
+  width: 48px;
+  height: 48px;
+  border-radius: 9px;
+  animation: coverIn 0.5s ease;
+}
+@keyframes coverIn {
+  from { opacity: 0; }
+}
+.dock-now p {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 500;
+  line-height: 1.25;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.dock small {
+  display: block;
+  font-size: 14px;
+  font-weight: 400;
+  color: rgba(255, 255, 255, 0.7);
+}
+.dock-time {
+  position: absolute;
+  inset: auto 0 0;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.2);
+}
+.dock-time span {
+  display: block;
+  height: 100%;
+  border-radius: 0 4px 4px 0;
+  background: #fff;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+.dock-wave {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 18px;
+}
+.dock-wave i {
+  width: 3px;
+  height: 100%;
+  border-radius: 3px;
+  background: #fff;
+  transform: scaleY(0.25);
+  animation: wave 0.9s ease-in-out infinite alternate paused;
+}
+.dock-wave[data-on="true"] i {
+  animation-play-state: running;
+}
+.dock-wave i:nth-child(2) { animation-duration: 0.62s; }
+.dock-wave i:nth-child(3) { animation-duration: 0.78s; }
+.dock-wave i:nth-child(4) { animation-duration: 0.54s; }
+@keyframes wave {
+  to { transform: scaleY(1); }
+}
+
+.dock-list {
+  position: absolute;
+  right: 20px;
+  bottom: calc(100% + 12px);
+  width: 300px;
+  max-width: calc(100% - 40px);
+  max-height: min(430px, 52svh);
+  overflow-y: auto;
+  padding: 8px;
+  border-radius: 24px;
+  background: rgba(34, 28, 26, 0.92);
+  box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.7);
+}
+.dock-list button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 7px;
+  border-radius: 16px;
+  text-align: left;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.25;
+}
+.dock-list button:hover,
+.dock-list button[aria-current] {
+  background: rgba(255, 255, 255, 0.13);
+}
+.dock-list img {
+  width: 40px;
+  height: 40px;
+  border-radius: 9px;
+}
+
+@media (max-width: 767px) {
+  .covers {
+    --w: min(62vw, 38svh);
+  }
+  .dock {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 10px 0;
+    height: auto;
+    padding: 12px 14px 10px;
+    border-radius: 30px;
+  }
+  .dock-now {
+    order: -1;
+    flex: 0 0 100%;
+    max-width: none;
+    height: 62px;
+    border-radius: 20px;
+  }
+  .dock-keys {
+    gap: 4px;
+  }
 }
 
 /* ── through the O ────────────────────────────── */
