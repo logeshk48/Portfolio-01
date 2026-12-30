@@ -1,14 +1,17 @@
-/** What I want to build, as a playlist. Covers live in /img/ideas. */
+/** What I want to build, as a playlist. Covers live in /img/covers. */
 export interface Idea {
   title: string;
   line: string;
   cover: string;
+  /** the cover's colours without the cutout, for the room behind it */
+  room: string;
 }
 
 const idea = (title: string, line: string, file: string): Idea => ({
   title,
   line,
-  cover: `/img/ideas/${file}.webp`,
+  cover: `/img/covers/${file}.webp`,
+  room: `/img/covers/room-${file}.webp`,
 });
 
 export const IDEAS: Idea[] = [

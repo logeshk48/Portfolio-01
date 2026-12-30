@@ -210,7 +210,7 @@ export default function Player() {
       {/* the room, lit by the cover */}
       <div className="player-room" aria-hidden>
         {IDEAS.map((d, i) => (
-          <Image key={d.cover} src={d.cover} alt="" width={96} height={96} sizes="96px" data-on={i === now} />
+          <Image key={d.room} src={d.room} alt="" width={96} height={96} sizes="96px" data-on={i === now} />
         ))}
       </div>
 

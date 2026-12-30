@@ -1221,7 +1221,7 @@ section:has(> div > .scroll-head) {
   max-width: none;
   margin: -48px 0 0 -48px;
   transform: scale(26);
-  filter: blur(8px) saturate(2.1) brightness(1.25);
+  filter: blur(9px) saturate(1.1) brightness(0.62);
   opacity: 0;
   transition: opacity 1.1s ease;
 }
