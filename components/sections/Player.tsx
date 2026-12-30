@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
+import Demo from "@/components/sections/Demos";
 import { IDEAS } from "@/lib/ideas";
 
 /**
@@ -15,6 +16,11 @@ import { IDEAS } from "@/lib/ideas";
  * That number, `pos`, is a spring. Cards read their place from it every
  * frame, so a drag, a skip and the autoplay all move the same way and
  * can interrupt each other.
+ *
+ * Opening the front card swaps the row for that idea's demo: the cover
+ * travels to the left and the paper with the demo slides out from
+ * behind it. The bar keeps working, so next and previous move from demo
+ * to demo.
  */
 
 const N = IDEAS.length;
@@ -50,6 +56,12 @@ export default function Player() {
   const [list, setList] = useState(false);
   const isPlaying = useRef(true);
   const time = useRef(0);
+  const [open, setOpen] = useState(false);
+  const art = useRef<HTMLDivElement>(null);
+  const shut = useRef<HTMLButtonElement>(null);
+  /** where the front cover was when it was opened */
+  const from = useRef<DOMRect | null>(null);
+  const resume = useRef(false);
 
   const go = useCallback((to: number) => {
     target.current = to;
@@ -63,6 +75,46 @@ export default function Player() {
     isPlaying.current = on;
     setPlaying(on);
   }, []);
+
+  const show = () => {
+    from.current =
+      deck.current?.querySelectorAll(".cover img")[now]?.getBoundingClientRect() ?? null;
+    resume.current = isPlaying.current;
+    play(false);
+    setList(false);
+    setOpen(true);
+  };
+
+  const hide = () => {
+    setOpen(false);
+    if (resume.current) play(true);
+    requestAnimationFrame(() =>
+      deck.current?.querySelector<HTMLElement>('[aria-current="true"]')?.focus({ preventScroll: true })
+    );
+  };
+
+  // the cover travels from the row to its place beside the demo
+  useEffect(() => {
+    if (!open) return;
+    shut.current?.focus({ preventScroll: true });
+    const a = from.current;
+    const el = art.current;
+    if (!a || !el || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const b = el.getBoundingClientRect();
+    if (!b.width) return;
+    // it is already on screen in the row, so it has nothing to fade in from
+    el.querySelector("img")?.getAnimations().forEach((x) => x.finish());
+    el.animate(
+      [
+        {
+          transformOrigin: "0 0",
+          transform: `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${a.width / b.width}, ${a.height / b.height})`,
+        },
+        { transformOrigin: "0 0", transform: "none" },
+      ],
+      { duration: 620, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+    );
+  }, [open]);
 
   useEffect(() => {
     const el = root.current;
@@ -180,12 +232,14 @@ export default function Player() {
   }, [go, step]);
 
   /** take the idea that is playing to the contact form */
-  const talk = () => {
+  const talk = (text = `I'd like to talk about: ${IDEAS[now].title}`) => {
     const box = document.querySelector<HTMLTextAreaElement>(
       '#contact textarea[name="message"]'
     );
-    if (box && !box.value) {
-      box.value = `I'd like to talk about: ${IDEAS[now].title}`;
+    // never write over something the visitor typed in the form themselves
+    if (box && (!box.value || box.value === box.dataset.filled)) {
+      box.value = text;
+      box.dataset.filled = text;
       box.dispatchEvent(new Event("input", { bubbles: true }));
     }
     const to = document.getElementById("contact");
@@ -201,10 +255,17 @@ export default function Player() {
       ref={root}
       className="player"
       aria-label="What I want to build"
+      data-open={open || undefined}
       onKeyDown={(e) => {
+        if (e.key === "Escape") {
+          if (list) setList(false);
+          else if (open) hide();
+          return;
+        }
+        // arrows belong to the field while someone is using one
+        if ((e.target as HTMLElement).closest("input, textarea")) return;
         if (e.key === "ArrowRight") step(1);
         if (e.key === "ArrowLeft") step(-1);
-        if (e.key === "Escape") setList(false);
       }}
     >
       {/* the room, lit by the cover */}
@@ -214,9 +275,37 @@ export default function Player() {
         ))}
       </div>
 
-      <h2 className="player-title">What I want to build</h2>
+      <div className="player-head">
+        <h2 className="player-title">What I want to build</h2>
+        <p>{open ? "A small demo. It runs in your browser." : "Open a card and try it yourself"}</p>
+      </div>
 
-      <div ref={deck} className="covers">
+      {open && (
+        <div
+          className="try"
+          style={{ "--a": idea.ink[0], "--b": idea.ink[1] } as React.CSSProperties}
+        >
+          <div ref={art} className="try-art">
+            <Image key={idea.cover} src={idea.cover} alt="" width={640} height={640} sizes="(max-width: 1023px) 64px, 420px" />
+          </div>
+          <div className="try-paper">
+            <header>
+              <div>
+                <h3>{idea.title}</h3>
+                <p>{idea.how}</p>
+              </div>
+              <button ref={shut} type="button" className="try-shut" aria-label="Close the demo" onClick={hide}>
+                <svg viewBox="0 0 24 24" aria-hidden>
+                  <path d="M6 6l12 12M18 6 6 18" />
+                </svg>
+              </button>
+            </header>
+            <Demo key={now} which={now} talk={talk} />
+          </div>
+        </div>
+      )}
+
+      <div ref={deck} className="covers" inert={open}>
         {IDEAS.map((d, i) => (
           <button
             key={d.title}
@@ -227,9 +316,11 @@ export default function Player() {
             onClick={() => {
               const by = near(i - target.current);
               if (by) go(Math.round(target.current + by));
+              else show();
             }}
           >
             <Image src={d.cover} alt="" width={640} height={640} sizes="(max-width: 767px) 62vw, 380px" draggable={false} />
+            <span className="cover-try">Try it</span>
             <span className="cover-name">{d.title}</span>
             <span className="cover-line">{d.line}</span>
           </button>
@@ -264,7 +355,14 @@ export default function Player() {
           <button type="button" aria-label="Previous" onClick={() => step(-1)}>
             <Glyph d={ICON.back} />
           </button>
-          <button type="button" aria-label={playing ? "Pause" : "Play"} onClick={() => play(!playing)}>
+          <button type="button" aria-label={playing ? "Pause" : "Play"} onClick={() => {
+              // playing on would pull a demo away from whoever is using it,
+              // so play closes the demo first
+              if (open) {
+                resume.current = true;
+                hide();
+              } else play(!playing);
+            }}>
             <Glyph d={playing ? ICON.pause : ICON.play} />
           </button>
           <button type="button" aria-label="Next" onClick={() => step(1)}>
@@ -290,7 +388,7 @@ export default function Player() {
         </div>
 
         <div className="dock-keys dock-more">
-          <button type="button" aria-label={`Message me about ${idea.title}`} onClick={talk}>
+          <button type="button" aria-label={`Message me about ${idea.title}`} onClick={() => talk()}>
             <svg viewBox="0 0 24 24" className="line" aria-hidden>
               <path d="M5.5 4h13A2.5 2.5 0 0 1 21 6.500v8a2.500 2.500 0 0 1-2.500 2.500H12l-4.500 3.800V17h-2A2.500 2.500 0 0 1 3 14.500v-8A2.500 2.500 0 0 1 5.500 4ZM8 9h8M8 12.500h5" />
             </svg>
