@@ -1515,30 +1515,97 @@ section:has(> div > .scroll-head) {
   color: rgba(255, 255, 255, 0.74);
 }
 
-/* only the front card says it opens */
+/* a paper sticker on the front card, the same cut edge as the covers.
+   The edge is on ::before so the shadow can follow its shape */
 .cover-try {
   position: absolute;
-  top: calc(var(--w) * 0.86);
-  right: calc(var(--w) * 0.06);
-  padding: 0.5em 1em;
-  border-radius: 999px;
-  background: #0d0d0d;
-  color: #fff;
-  font-size: max(14px, calc(var(--w) * 0.042));
-  font-weight: 500;
-  line-height: 1.2;
-  opacity: 0;
-  transition:
-    opacity 0.3s ease,
-    background-color 0.2s ease,
-    color 0.2s ease;
+  z-index: 2;
+  top: calc(var(--w) * -0.06);
+  right: calc(var(--w) * -0.09);
+  padding: 0.5em 0.72em;
+  color: #0d0d0d;
+  font-size: max(22px, calc(var(--w) * 0.088));
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  rotate: 9deg;
+  scale: 0;
+  filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.45));
+  transition: scale 0.2s ease;
+}
+.cover-try::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: #f6f3ea;
+  clip-path: polygon(3% 12%, 30% 0, 71% 5%, 98% 0, 100% 58%, 95% 100%, 58% 94%, 22% 100%, 0 88%);
+  transition: background-color 0.2s ease;
 }
 .cover[aria-current="true"] .cover-try {
-  opacity: 1;
+  scale: 1;
+  transition: scale 0.45s 0.25s cubic-bezier(0.34, 1.7, 0.5, 1);
+  /* a short wiggle now and then, still in between */
+  animation: wiggle 3.4s 1.2s ease-in-out infinite;
 }
-.cover[aria-current="true"]:hover .cover-try {
-  background: #fff;
+.cover[aria-current="true"]:hover .cover-try::before {
+  background: #ffd000;
+}
+@keyframes wiggle {
+  0%, 74%, 100% { rotate: 9deg; }
+  79% { rotate: -3deg; }
+  84% { rotate: 15deg; }
+  89% { rotate: 2deg; }
+  94% { rotate: 11deg; }
+}
+.dock-try {
+  flex: none;
+  min-height: 48px;
+  padding: 0 22px;
+  border-radius: 999px;
+  background: #f6f3ea;
   color: #0d0d0d;
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  transition:
+    background-color 0.2s ease,
+    scale 0.2s ease;
+}
+.dock-try:hover {
+  background: #ffd000;
+}
+.dock-try:active {
+  scale: 0.94;
+}
+@media (max-width: 767px) {
+  .dock-try {
+    min-height: 44px;
+    padding: 0 16px;
+    font-size: 16px;
+  }
+  .dock-keys button {
+    width: 44px;
+    height: 44px;
+  }
+}
+@media (max-width: 379px) {
+  .player .dock {
+    padding-inline: 10px;
+  }
+  .player .dock-keys {
+    gap: 0;
+  }
+  .dock-try {
+    padding: 0 13px;
+  }
+}
+/* no room for it in the bar: the sticker does the job alone */
+@media (max-width: 345px) {
+  .dock-try {
+    display: none;
+  }
 }
 
 /* ── a card, opened ── */
@@ -2387,6 +2454,7 @@ section:has(> div > .scroll-head) {
 }
 @media (prefers-reduced-motion: reduce) {
   .try *,
+  .cover[aria-current="true"] .cover-try,
   .covers {
     animation: none !important;
     transition: none !important;

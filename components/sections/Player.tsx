@@ -277,7 +277,7 @@ export default function Player() {
 
       <div className="player-head">
         <h2 className="player-title">What I want to build</h2>
-        <p>{open ? "A small demo. It runs in your browser." : "Open a card and try it yourself"}</p>
+        <p>{open ? "A small demo. It runs in your browser." : "Every card opens. Try one yourself."}</p>
       </div>
 
       {open && (
@@ -320,7 +320,7 @@ export default function Player() {
             }}
           >
             <Image src={d.cover} alt="" width={640} height={640} sizes="(max-width: 767px) 62vw, 380px" draggable={false} />
-            <span className="cover-try">Try it</span>
+            <span className="cover-try">Try it!</span>
             <span className="cover-name">{d.title}</span>
             <span className="cover-line">{d.line}</span>
           </button>
@@ -386,6 +386,12 @@ export default function Player() {
             <span ref={bar} />
           </span>
         </div>
+
+        {!open && (
+          <button type="button" className="dock-try" aria-label={`Try ${idea.title}`} onClick={show}>
+            Try it
+          </button>
+        )}
 
         <div className="dock-keys dock-more">
           <button type="button" aria-label={`Message me about ${idea.title}`} onClick={() => talk()}>
