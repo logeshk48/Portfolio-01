@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { EMAIL, INTENTS } from "@/lib/contact";
 
@@ -36,6 +36,25 @@ const FIELDS = 4;
 export default function ContactForm() {
   const [state, setState] = useState<State>("idle");
   const [filled, setFilled] = useState(0);
+  const form = useRef<HTMLFormElement>(null);
+
+  // the Let's Cook section can start the message for them
+  useEffect(() => {
+    const take = (e: Event) => {
+      const f = form.current;
+      if (!f) return;
+      const message = f.elements.namedItem("message") as HTMLTextAreaElement;
+      const intent = f.elements.namedItem("intent") as HTMLSelectElement;
+      message.value = (e as CustomEvent<string>).detail;
+      intent.value = "Project via Let's Cook";
+      f.dispatchEvent(new Event("input", { bubbles: true }));
+      (f.elements.namedItem("name") as HTMLInputElement).focus({
+        preventScroll: true,
+      });
+    };
+    window.addEventListener("brief", take);
+    return () => window.removeEventListener("brief", take);
+  }, []);
 
   // no key configured — send them to email rather than a broken form
   if (!KEY) {
@@ -137,7 +156,7 @@ export default function ContactForm() {
   }
 
   return (
-    <form onSubmit={submit} onInput={measure}>
+    <form ref={form} onSubmit={submit} onInput={measure}>
       {/* how far through the form you are — the only progress bar on
           the site that measures something real */}
       <div className="mb-8 flex items-center gap-4">

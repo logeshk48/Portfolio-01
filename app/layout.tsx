@@ -3,7 +3,6 @@ import Link from "next/link";
 import { Analytics } from "@vercel/analytics/next";
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
-import localFont from "next/font/local";
 import SmoothScroll from "@/components/providers/SmoothScroll";
 import Nav from "@/components/ui/Nav";
 import Cursor from "@/components/ui/Cursor";
@@ -17,17 +16,7 @@ const skipLink = [
   "focus:px-3 focus:py-2",
 ].join(" ");
 
-// the LetsCook brand face, used only inside that section
-const comic = localFont({
-  src: "./fonts/luckiest-guy.woff2",
-  variable: "--font-comic",
-  display: "swap",
-  preload: false,
-});
-
-const fonts = [GeistSans.variable, GeistMono.variable, comic.variable].join(
-  " "
-);
+const fonts = [GeistSans.variable, GeistMono.variable].join(" ");
 
 const clash =
   "https://api.fontshare.com/v2/css" +

@@ -53,7 +53,7 @@ export default function Contact() {
           </p>
         </Reveal>
 
-        <div className="mt-16 grid grid-cols-[1.35fr_1fr] gap-14 max-lg:grid-cols-1 max-lg:gap-12">
+        <div id="contact-form" className="mt-16 grid grid-cols-[1.35fr_1fr] gap-14 max-lg:grid-cols-1 max-lg:gap-12">
           {/* ── the form ───────────────────────────── */}
           <Reveal delay={200}>
             <ContactForm />

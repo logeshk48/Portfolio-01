@@ -5,9 +5,9 @@
  * "what is this about" costs the sender nothing and tells you how to
  * reply — a recruiter and a collaborator need very different answers.
  *
- * What is deliberately absent: budget and timeline. Those are lead
- * qualification questions, and asking them implies freelance
- * availability that does not exist alongside a full-time job.
+ * What is deliberately absent: budget and timeline. Freelance work
+ * comes in through Let's Cook alongside a full-time job, and those
+ * questions are better asked in the reply than in a form.
  *
  * Links without a url are skipped rather than rendered disabled. A
  * greyed-out placeholder looks unfinished; an absent one looks like a

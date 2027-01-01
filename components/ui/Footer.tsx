@@ -22,7 +22,7 @@ export default function Footer() {
               Logesh<span className="text-muted">&#8202;K</span>
             </p>
             <p className="label mt-3">Software Developer · AI Builder</p>
-            <p className="label mt-1">Builder at Let&apos;s Cook Technologies</p>
+            <p className="label mt-1">Freelancing as Let&apos;s Cook</p>
           </div>
 
           <nav className="flex flex-wrap gap-x-8 gap-y-3">
