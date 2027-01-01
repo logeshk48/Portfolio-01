@@ -295,113 +295,258 @@ html.lenis body { height: auto; }
   to { stroke-dashoffset: 0; }
 }
 
-/* ── the notepad ──────────────────────────────
-   Pages hinge, they do not dissolve. Each card rotates away from its
-   own top edge, so it lifts like a page off a spiral pad. The card
-   underneath is fully drawn and fully opaque the whole time —
-   nothing crossfades, which is the entire reason a real page turn
-   never looks muddy.
-
-   NOTE: no abs() anywhere. CSS abs() is not supported in shipping
-   browsers yet, and one unsupported function invalidates the whole
-   declaration. max(x, -x) is the portable form. */
-.stack-scene {
-  height: 340svh;
+/* ── the story, through the television ────────── */
+.st {
+  position: relative;
+  height: calc(var(--len) * 100svh);
 }
-
-.beats {
-  perspective: 1100px;
-  perspective-origin: 50% 0%;
+.st-pin {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  background: #0a0a18;
+  isolation: isolate;
 }
-
-.beat {
+.st-film {
   position: absolute;
   inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  background: #0b0d12;
+}
+.st-pic {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  will-change: transform;
+}
+.st-pic img {
+  object-fit: cover;
+}
+.st-noise {
+  position: absolute;
+  inset: 0;
+  background: url("/img/tv/static.webp") 0 0 / 360px;
+  image-rendering: pixelated;
+  opacity: 0;
+}
+/* sized by the script to the part of the film the tube shows */
+.st-card {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 0.94;
+  letter-spacing: -0.035em;
+  text-transform: uppercase;
+  color: #fff;
+}
+/* the lines of the tube, and its glass going dark at the corners */
+.st-tube {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 78% 80% at 50% 50%, transparent 52%, rgba(2, 3, 10, 0.72) 100%),
+    repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.2) 0 1px, transparent 1px 3px);
+}
+.st-shade {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  background: radial-gradient(ellipse 62% 66% at 50% 54%, rgba(6, 7, 18, 0.84), rgba(6, 7, 18, 0.5) 62%, rgba(6, 7, 18, 0.3));
+}
+
+.st-room {
+  position: absolute;
+  z-index: 2;
+  left: 50%;
+  top: 50%;
+  width: min(136svh, 134vw);
+  aspect-ratio: 2402 / 1792;
+  transform-origin: 50.2% 50%;
   pointer-events: none;
-
-  --d: calc(var(--i) - var(--s));
-  --wait: max(0, min(3, var(--d)));
-  --turn: clamp(0, calc(var(--d) * -1), 1);
-
-  transform-origin: 50% 0%;
-  transform-style: preserve-3d;
-
-  transform:
-    translate3d(0, calc(var(--wait) * 10px), calc(var(--wait) * -46px))
-    scale(calc(1 - var(--wait) * 0.028))
-    rotateX(calc(var(--turn) * -96deg));
-
-  opacity: clamp(0, calc((0.86 - var(--turn)) * 40), 1);
-  z-index: calc(100 - var(--i));
-
-  transition:
-    transform 0.25s linear,
-    opacity 0.15s linear;
+  user-select: none;
 }
-
-/* the last page has nothing under it, so it stays put */
-.beat:last-child {
-  --turn: 0;
-}
-
-.beat-face {
-  position: relative;
+.st-room > img:first-child {
+  display: block;
+  width: 100%;
   height: 100%;
-  border-radius: 20px;
-  border: 1px solid rgba(75, 71, 128, 0.34);
-  background: linear-gradient(to bottom, #191545, #0f0d28);
-  box-shadow:
-    0 40px 70px -46px rgba(0, 0, 0, 0.95),
-    0 1px 0 0 rgba(255, 255, 255, 0.04) inset;
-  padding: clamp(28px, 4vw, 52px);
-  overflow: hidden;
-  backface-visibility: hidden;
 }
-
-/* the fold: a shadow that deepens across the top as the page lifts */
-.beat-face::before {
-  content: "";
-  position: absolute;
-  inset-inline: 0;
-  top: 0;
-  height: 90px;
-  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.55), transparent);
-  opacity: var(--turn);
-  pointer-events: none;
-}
-
-/* only the page at the front carries the cyan edge */
-.beat-face::after {
-  content: "";
-  position: absolute;
-  inset-inline: 26%;
-  top: 0;
-  height: 1px;
-  background: linear-gradient(
-    to right,
-    transparent,
-    rgba(99, 232, 255, 0.7),
-    transparent
-  );
-  opacity: clamp(0, calc(1 - max(var(--d), calc(var(--d) * -1)) * 2), 1);
-}
-
-/* ── progress pips ───────────────────────────── */
-.beat-pip {
-  height: 2px;
-  flex: 1;
-  border-radius: 2px;
-  background: rgba(75, 71, 128, 0.4);
-  position: relative;
-  overflow: hidden;
-}
-.beat-pip::after {
-  content: "";
+.st-light {
   position: absolute;
   inset: 0;
-  background: #63e8ff;
-  transform-origin: left;
-  transform: scaleX(clamp(0, calc(var(--s) - var(--i)), 1));
+  background: radial-gradient(ellipse 44% 50% at 50% 50%, var(--glow, #6f86ff), transparent 100%);
+  mix-blend-mode: soft-light;
+  opacity: 0.8;
+  /* everywhere but the hole, where there is no photograph to light */
+  mask:
+    linear-gradient(#000 0 0) 50.3% 49.9% / 41.4% 42.9% no-repeat,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+.st-dial {
+  position: absolute;
+  left: 85.72%;
+  top: 37.95%;
+  width: 7.66%;
+  height: auto;
+  translate: -50% -50%;
+}
+
+.st-over {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 72px var(--gut) 92px;
+  text-align: center;
+  color: #fff;
+  pointer-events: none;
+}
+.st-year {
+  display: flex;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: min(33vw, 47svh);
+  line-height: 0.86;
+  letter-spacing: -0.06em;
+  opacity: 0;
+}
+.st-window {
+  display: block;
+  height: 0.86em;
+  overflow: hidden;
+  /* the clip must not cut the side of a digit */
+  padding-inline: 0.05em 0.1em;
+  margin-inline: -0.05em -0.1em;
+}
+.st-reel,
+.st-reel > span {
+  display: block;
+}
+.st-texts {
+  display: grid;
+  width: 100%;
+  margin-top: clamp(14px, 3svh, 32px);
+}
+.st-text {
+  grid-area: 1 / 1;
+  opacity: 0;
+}
+.st-text h3 {
+  font-size: clamp(25px, 2.9vw, 50px);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+}
+.st-text p {
+  max-width: 50ch;
+  margin: 14px auto 0;
+  font-size: clamp(17px, 1.25vw, 21px);
+  line-height: 1.5;
+  text-wrap: balance;
+}
+.st-text small {
+  display: block;
+  margin-top: 12px;
+  font-size: 15px;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.76);
+  text-wrap: balance;
+}
+
+.st-nav {
+  position: absolute;
+  z-index: 4;
+  bottom: 22px;
+  left: 50%;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  width: min(680px, 100% - 2 * var(--gut));
+  translate: -50% 0;
+  opacity: 0;
+  visibility: hidden;
+}
+.st-nav button {
+  min-height: 44px;
+  font-size: 15px;
+  color: rgba(255, 255, 255, 0.8);
+  text-align: left;
+  white-space: nowrap;
+}
+.st-nav button:hover {
+  color: #fff;
+}
+.st-nav span {
+  display: block;
+  height: 3px;
+  margin-bottom: 8px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.28);
+}
+.st-nav i {
+  display: block;
+  height: 100%;
+  background: #fff;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+@media (max-width: 479px) {
+  .st-nav {
+    gap: 6px;
+  }
+  .st-nav button {
+    font-size: 14px;
+  }
+}
+/* no camera: the four chapters, one under the other */
+@media (prefers-reduced-motion: reduce) {
+  .st {
+    height: auto;
+  }
+  .st-pin {
+    position: relative;
+    height: auto;
+    padding-block: 120px 40px;
+  }
+  .st-pin > h2 {
+    position: static;
+    width: auto;
+    height: auto;
+    margin: 0 var(--gut) 48px;
+    clip-path: none;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(42px, 6vw, 104px);
+    line-height: 0.94;
+    text-align: center;
+    text-transform: uppercase;
+  }
+  .st-film,
+  .st-room,
+  .st-nav,
+  .st-year {
+    display: none;
+  }
+  .st-over {
+    position: static;
+    padding-block: 0;
+  }
+  .st-texts {
+    gap: 56px;
+  }
+  .st-text {
+    grid-area: auto;
+    opacity: 1;
+  }
 }
 
 /* ── the desk ─────────────────────────────────
@@ -1492,34 +1637,6 @@ section:has(> div > .scroll-head) {
     animation: none !important;
     transition: none !important;
   }
-}
-
-/* ── the year behind the pages ────────────────── */
-.odo {
-  position: absolute;
-  right: -0.04em;
-  top: 50%;
-  height: 0.86em;
-  margin-top: -0.5em;
-  overflow: hidden;
-  font-family: var(--font-display);
-  font-weight: 700;
-  font-size: min(46vw, 84svh);
-  line-height: 0.86;
-  letter-spacing: -0.06em;
-  color: #17133a;
-  pointer-events: none;
-  user-select: none;
-}
-.odo-reel {
-  transform: translate3d(
-    0,
-    calc(min(3, var(--s, 0)) * -0.86em),
-    0
-  );
-}
-.odo-reel span {
-  display: block;
 }
 
 /* ── capabilities ─────────────────────────────── */
@@ -3304,26 +3421,11 @@ section:has(> div > .scroll-head) {
 
   .hero-pin { clip-path: none; }
   .cook .cap { opacity: 1; }
-  .odo { display: none; }
   .portal { height: 100svh; }
   .portal-line { visibility: hidden; }
   .deck-slot,
   .deck-slot:last-child { height: auto; margin-bottom: 0; }
   .poster-card { position: relative; }
-
-  .stack-scene { height: auto; }
-  .stack-scene > div {
-    position: relative;
-    height: auto;
-    padding-block: 4rem;
-  }
-  .beats { height: auto; }
-  .beat {
-    position: static;
-    transform: none;
-    opacity: 1;
-    margin-bottom: 1.25rem;
-  }
 
   .creed-scene { height: auto; }
   .creed-scene > div {

@@ -1,33 +1,18 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { BEATS, CREED } from "@/lib/about";
+import { CREED } from "@/lib/about";
+import Story from "./Story";
 
 /**
- * Two scroll scenes.
+ * The story, then the creed.
  *
- * First: four pages hinge off their own top edge inside a sticky
- * frame, so the story can only be read in order.
- *
- * Second: the creed. Each line rises out of a clip as the scroll
- * reaches it — not a timed stagger, which plays the same way whether
- * you are reading or not. Scroll-driven means the reader sets the
- * pace, and the last line only lands when they have arrived at it.
- *
- * Both scenes work the same way: one custom property counting 0 → n,
- * and every child compares its own index against it in CSS. One
- * handler per scene, zero re-renders.
+ * Each line of the creed rises out of a clip as the scroll reaches it,
+ * not on a timer, which plays the same way whether you are reading or
+ * not. The reader sets the pace, and the last line only lands when they
+ * have arrived at it. One custom property counts 0 to n, every line
+ * compares its own index against it in CSS, and nothing re-renders.
  */
-
-const head = [
-  "font-display text-[clamp(32px,5vw,76px)] font-semibold",
-  "uppercase tracking-[-0.035em] leading-[0.94]",
-].join(" ");
-
-const beatTitle = [
-  "font-display text-[clamp(32px,4.2vw,58px)] font-semibold",
-  "uppercase leading-[0.94] tracking-[-0.035em] text-text",
-].join(" ");
 
 const creed = [
   "block font-display text-[clamp(30px,5.4vw,76px)] font-semibold",
@@ -76,82 +61,13 @@ function useScrollCount(
 }
 
 export default function About() {
-  const scene = useRef<HTMLDivElement>(null);
   const creedScene = useRef<HTMLDivElement>(null);
 
-  useScrollCount(scene, "--s", BEATS.length);
   useScrollCount(creedScene, "--c", CREED.length);
 
   return (
     <section id="about" className="relative">
-      {/* ── the pages ────────────────────────────── */}
-      <div
-        ref={scene}
-        className="stack-scene relative"
-        style={{ "--s": "0" } as React.CSSProperties}
-      >
-        <div className="sticky top-0 flex h-svh flex-col justify-center overflow-hidden px-(--gut)">
-          <div className="atmos" aria-hidden />
-
-          {/* the year rolls over behind the pages, on the same scroll */}
-          <div className="odo" aria-hidden>
-            <div className="odo-reel">
-              {BEATS.map((b) => (
-                <span key={b.year}>{b.year}</span>
-              ))}
-            </div>
-          </div>
-
-          <div className="relative mx-auto w-full max-w-[1080px]">
-            <div className="flex items-center gap-6">
-              <h2 className={head}>
-                From <span className="ice">Circuits</span> To Code
-              </h2>
-            </div>
-
-            <div className="beats relative mt-12 h-[clamp(330px,40vh,400px)]">
-              {BEATS.map((b, i) => (
-                <article
-                  key={b.year}
-                  className="beat"
-                  style={{ "--i": i } as React.CSSProperties}
-                >
-                  <div className="beat-face">
-                    <div className="label flex items-center gap-4">
-                      <span className="text-ice">{b.year}</span>
-                      <span className="h-px w-8 bg-line-hi" />
-                      <span>{b.kicker}</span>
-                      <span className="ml-auto text-line-hi">
-                        {String(i + 1).padStart(2, "0")} / 0{BEATS.length}
-                      </span>
-                    </div>
-
-                    <h3 className={`${beatTitle} mt-7`}>{b.title}</h3>
-
-                    <p className="mt-6 max-w-[46ch] text-[16px] font-light leading-[1.8] text-muted">
-                      {b.body}
-                    </p>
-
-                    <p className="label mt-7 normal-case tracking-[0.06em]">
-                      {b.where}
-                    </p>
-                  </div>
-                </article>
-              ))}
-            </div>
-
-            <div className="mt-10 flex gap-2">
-              {BEATS.map((b, i) => (
-                <span
-                  key={b.year}
-                  className="beat-pip"
-                  style={{ "--i": i } as React.CSSProperties}
-                />
-              ))}
-            </div>
-          </div>
-        </div>
-      </div>
+      <Story />
 
       {/* ── the creed, line by line ──────────────── */}
       <div
