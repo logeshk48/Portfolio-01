@@ -1,6 +1,6 @@
-import ScrollHead from "@/components/ui/ScrollHead";
 import Poster from "./Poster";
 import WorkDeck from "./WorkDeck";
+import WorkTitle from "./WorkTitle";
 import { WORK } from "@/lib/work";
 
 /**
@@ -11,13 +11,7 @@ import { WORK } from "@/lib/work";
 export default function Work() {
   return (
     <section id="work" className="relative">
-      <div className="px-(--gut) pb-20 pt-32 lg:pb-28 lg:pt-44">
-        <ScrollHead top="Selected" bottom="Work" />
-        <p className="mt-10 max-w-[46ch] text-[17px] leading-[1.7] text-muted">
-          Four apps I built end to end. Pick up a phone and look around. The
-          screens are real, the data in them is made up.
-        </p>
-      </div>
+      <WorkTitle />
 
       <WorkDeck>
         {WORK.map((p, i) => (

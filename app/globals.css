@@ -839,6 +839,151 @@ section:has(> div > .scroll-head) {
   overflow-x: clip;
 }
 
+/* ── selected work, the title ─────────────────── */
+.wt {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 120px var(--gut) 72px;
+}
+.wt h2 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(56px, 9.6vw, 184px);
+  line-height: 0.86;
+  letter-spacing: -0.035em;
+  text-transform: uppercase;
+}
+.wt-top p {
+  margin-top: 20px;
+  max-width: 36ch;
+  font-size: 17px;
+  line-height: 1.5;
+  color: rgba(242, 241, 250, 0.78);
+  text-wrap: pretty;
+}
+.wt-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 30vw 10px;
+  margin-top: 34vw;
+}
+.wt-tile {
+  --sheet: #7c5cff;
+  --on: #f6f3ea;
+  container-type: inline-size;
+  position: relative;
+  isolation: isolate;
+  display: block;
+  padding-bottom: 44px;
+  text-align: left;
+  cursor: pointer;
+}
+.wt-tile[data-sheet="ice"] {
+  --sheet: #63e8ff;
+  --on: #0a0a18;
+}
+.wt-tile:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 6px;
+}
+/* everything on a tile is measured in --u: a hundredth of its width, or
+   less when the screen is short. Behind the paper: the clip hides whatever is below its top edge */
+.wt-cut {
+  --u: min(1cqw, 0.4svh);
+  position: absolute;
+  z-index: -1;
+  left: -12%;
+  right: -12%;
+  bottom: calc(100% - 10 * var(--u));
+  height: calc(78 * var(--u));
+  overflow: hidden;
+  pointer-events: none;
+}
+.wt-cut img {
+  position: absolute;
+  left: 50%;
+  top: calc(14 * var(--u));
+  width: calc(var(--wide) * var(--u));
+  height: auto;
+  max-width: none;
+  transform: translate(-50%, 0);
+  transition: transform 0.75s calc(var(--i) * 90ms) cubic-bezier(0.3, 1.35, 0.5, 1);
+}
+.wt-row[data-up="false"] .wt-cut img {
+  transform: translate(-50%, calc(70 * var(--u))) rotate(8deg);
+}
+.wt-letter {
+  --u: min(1cqw, 0.4svh);
+  display: grid;
+  place-items: center;
+  height: calc(72 * var(--u));
+  background:
+    url("/img/work/cut/toner.webp") calc(var(--i) * 97px) 0 / 420px,
+    var(--sheet);
+  color: var(--on);
+  clip-path: polygon(0 4%, 37% 0, 78% 3%, 100% 1%, 98.6% 52%, 100% 98%, 60% 96.5%, 24% 100%, 1% 97%, 1.6% 46%);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: calc(76 * var(--u));
+  line-height: 0.72;
+  letter-spacing: 0;
+}
+.wt-tile:nth-child(2) .wt-letter,
+.wt-tile:nth-child(3) .wt-letter {
+  clip-path: polygon(1% 0, 45% 3.4%, 100% 0.6%, 99% 40%, 100% 96%, 70% 100%, 31% 97%, 0 99%, 0.8% 60%);
+}
+.wt-name {
+  position: absolute;
+  left: 2px;
+  bottom: 6px;
+  font-size: 17px;
+  font-weight: 500;
+  text-decoration: underline 1.5px rgba(255, 255, 255, 0.45);
+  text-underline-offset: 7px;
+}
+@media (hover: hover) {
+  .wt-tile:hover .wt-cut img {
+    transform: translate(-50%, calc(-12 * var(--u))) rotate(-3deg);
+    transition-delay: 0s;
+    transition-duration: 0.45s;
+  }
+  .wt-tile:hover .wt-name {
+    text-decoration-color: #fff;
+  }
+}
+@media (min-width: 768px) {
+  .wt {
+    padding-top: 104px;
+    padding-bottom: 5svh;
+  }
+  .wt-top {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 32px;
+  }
+  .wt-top p {
+    margin: 0 0 6px;
+  }
+  .wt-row {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-top: min(15vw, 25svh);
+  }
+}
+@media (min-width: 1024px) {
+  .wt {
+    min-height: 100svh;
+  }
+}
+@media (max-width: 767px) {
+  .wt-cut,
+  .wt-letter {
+    --u: 1cqw;
+  }
+}
+
 /* ── the work deck ────────────────────────────── */
 .poster-card {
   --e: 0;
