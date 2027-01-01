@@ -103,14 +103,14 @@ export default function ScrollScene({
             <img
               src="/hero/hero-poster.jpg"
               alt=""
-              className="absolute inset-0 size-full object-cover"
+              className="absolute inset-0 size-full object-cover object-[50%_12%]"
             />
           </picture>
 
           {scrub && (
             <video
               ref={video}
-              className="absolute inset-0 size-full object-cover"
+              className="absolute inset-0 size-full object-cover object-[50%_12%]"
               muted
               playsInline
               preload="auto"

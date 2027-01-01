@@ -160,7 +160,7 @@ export default function Hero() {
                   >
                     Dataclap
                   </Link>
-                  {" — data annotation, since Jun 2024"}
+                  {", data annotation since June 2024"}
                 </span>
               </div>
               <div className={specRow}>
@@ -174,13 +174,13 @@ export default function Hero() {
                   >
                     LetsCook
                   </Link>
-                  {" — web, AI agents, automation"}
+                  {", websites, apps and AI with my team"}
                 </span>
               </div>
               <div className={specRow}>
                 <span className={specKey}>Trained</span>
                 <span className={specVal}>
-                  {"B.E. Electronics — then taught myself software"}
+                  B.E. Electronics, then taught myself software
                 </span>
               </div>
             </div>
