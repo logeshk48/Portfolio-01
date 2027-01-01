@@ -164,7 +164,7 @@ export default function Hero() {
                 </span>
               </div>
               <div className={specRow}>
-                <span className={specKey}>Building</span>
+                <span className={specKey}>Freelance</span>
                 <span className={specVal}>
                   <Link
                     href="https://letscooktech.com/"

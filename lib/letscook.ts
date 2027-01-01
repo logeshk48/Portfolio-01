@@ -1,8 +1,8 @@
 /**
- * Let's Cook Technologies. A company, built with a team — not a solo
- * side project. Services are the ones the company lists on
+ * Let's Cook Technologies. The name Logesh and his team freelance under, not a solo
+ * side project. Services are the ones listed on
  * letscooktech.com. Its client numbers are deliberately not repeated
- * here: they belong to the company's own page, not to one person's
+ * here: they belong to the team's own page, not to one person's
  * portfolio.
  */
 

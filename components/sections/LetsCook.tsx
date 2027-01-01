@@ -8,7 +8,7 @@ import { CAPABILITIES, LETSCOOK } from "@/lib/letscook";
 
 /**
  * You arrive here through the O in COOK (see CookPortal), into the
- * company's own kitchen: its colours, its lettering, its services.
+ * team's own kitchen: its colours, its lettering, its services.
  *
  * The identity pins on the left while the capabilities pass on the
  * right. Whichever one is nearest the middle of the screen is lit and
@@ -61,8 +61,8 @@ export default function LetsCook() {
             <Reveal delay={100}>
               <p className="cook-line">{LETSCOOK.line}</p>
               <p className="mt-4 max-w-[36ch] text-[18px] leading-[1.6]">
-                A technology company I build with a team,
-                alongside my full-time work, for{" "}
+                My team and I freelance under this name, alongside
+                my full-time work, for{" "}
                 {LETSCOOK.audience.toLowerCase()}.
               </p>
             </Reveal>
