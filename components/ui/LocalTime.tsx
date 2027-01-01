@@ -32,11 +32,5 @@ export default function LocalTime() {
     return () => clearInterval(id);
   }, []);
 
-  return (
-    <span className="label flex items-center gap-2 text-text">
-      <span className="dot size-[4px] rounded-full bg-ice" />
-      <span className="tabular-nums">{now ?? "--:--"}</span>
-      <span className="text-muted">local</span>
-    </span>
-  );
+  return <span className="tabular-nums">{now ?? "--:--"}</span>;
 }

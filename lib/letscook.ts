@@ -8,8 +8,47 @@
 
 export const LETSCOOK = {
   url: "https://letscooktech.com/",
-  also: "UI and UX design, AI ads, student projects and support after launch",
+  audience: "businesses, startups and students",
 } as const;
+
+/** what the team takes on, as listed on letscooktech.com */
+export const SERVICES: { title: string; blurb: string; detail: string }[] = [
+  {
+    title: "Websites",
+    blurb: "Business sites and portfolios that load quickly and look sharp.",
+    detail: "Works on every device, ready for Google search, clean code.",
+  },
+  {
+    title: "Mobile apps",
+    blurb: "Android and iOS, built from one codebase.",
+    detail: "Live data, notifications, offline mode, help with both app stores.",
+  },
+  {
+    title: "Applications",
+    blurb: "Dashboards, portals, billing systems and internal tools.",
+    detail: "Logins for each role, connected to the tools you already use.",
+  },
+  {
+    title: "UI and UX design",
+    blurb: "A rough idea, turned into something clear and usable.",
+    detail: "Wireframes, clickable prototypes and design systems.",
+  },
+  {
+    title: "AI ads",
+    blurb: "Video and image ads made with AI and finished by people.",
+    detail: "Copy that matches the brand, sized for Instagram and YouTube.",
+  },
+  {
+    title: "Student projects",
+    blurb: "Final-year builds, with everything needed to defend them.",
+    detail: "Source code, documents, live demo and a one-to-one explanation.",
+  },
+  {
+    title: "Support",
+    blurb: "Still there after launch.",
+    detail: "Hosting, domain, backups, monitoring and improvements.",
+  },
+];
 
 export type Kind = "website" | "app" | "dashboard";
 

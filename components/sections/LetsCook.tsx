@@ -8,6 +8,7 @@ import {
   guess,
   KINDS,
   LETSCOOK,
+  SERVICES,
   source,
   TRADES,
   type Kind,
@@ -125,7 +126,7 @@ export default function LetsCook() {
     const who = typed.trim();
     window.dispatchEvent(
       new CustomEvent("brief", {
-        detail: `Hi Logesh, I need ${what} for ${who || "my business"}. `,
+        detail: `It's ${what} for ${who || "my business"}. `,
       })
     );
     const to = document.getElementById("contact-form");
@@ -219,13 +220,29 @@ export default function LetsCook() {
         </div>
       </div>
 
-      <p className="lc-also">
-        Let&apos;s Cook is how my team and I freelance. We also do{" "}
-        {LETSCOOK.also}.{" "}
-        <Link href={LETSCOOK.url} target="_blank" rel="noreferrer">
-          See letscooktech.com
-        </Link>
-      </p>
+      <div className="lc-info">
+        <div className="lc-about">
+          <h3>What we can build for you</h3>
+          <p>
+            Let&apos;s Cook is how my team and I freelance, alongside my
+            full-time work. We work with {LETSCOOK.audience}.
+          </p>
+          <Link href={LETSCOOK.url} target="_blank" rel="noreferrer">
+            See letscooktech.com
+          </Link>
+        </div>
+        <dl className="lc-list">
+          {SERVICES.map((x) => (
+            <div key={x.title}>
+              <dt>{x.title}</dt>
+              <dd>
+                {x.blurb}
+                <span>{x.detail}</span>
+              </dd>
+            </div>
+          ))}
+        </dl>
+      </div>
     </section>
   );
 }

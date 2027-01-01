@@ -1,281 +1,245 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import PaperPlane from "./PaperPlane";
 import { EMAIL, INTENTS } from "@/lib/contact";
 
 /**
- * Web3Forms. No server route, no database — the form posts straight to
- * their endpoint and they forward it to the inbox.
+ * A mail on a sheet of paper.
  *
- * Three things make it survivable. The key is read at render, so a
- * missing one degrades to a mailto link rather than a form that fails
- * silently. A honeypot field no human can see catches most bots
- * without a captcha. And the button carries its own state, so nobody
- * double-submits while waiting.
+ * Laid out the way a mail is: To, From, Subject, the message, the
+ * name at the end. The four parts that are theirs to fill are marked
+ * with highlighter, and the mark goes once a part is done, so what is
+ * left to do is always the brightest thing on the page.
  *
- * On success the whole form is replaced rather than annotated. A
- * one-line "sent" under a still-full form leaves people wondering
- * whether it worked; a takeover does not.
+ * Beside it, and separate from it, a small sheet folds into a plane as
+ * the parts are filled. It only flies once Web3Forms has said yes, so
+ * the picture never claims something that did not happen.
+ *
+ * Web3Forms needs no server route and no database. Without a key the
+ * same mail opens in their mail app instead of failing silently. A
+ * honeypot nobody can see catches most bots without a captcha.
  */
 
 type State = "idle" | "sending" | "sent" | "error";
 
-const label = "field-label mb-2 block";
-
-const field = [
-  "field w-full rounded-[10px] border border-line bg-white/[0.02]",
-  "px-4 py-[13px] text-[15px] font-light text-text",
-  "transition-[border-color,box-shadow,background-color] duration-500",
-  "placeholder:text-muted/55 focus:outline-none",
-].join(" ");
-
 const KEY = process.env.NEXT_PUBLIC_WEB3FORMS_KEY;
-const FIELDS = 4;
+type Letter = Record<"name" | "intent" | "message" | "email", string>;
+const EMPTY: Letter = { name: "", intent: "", message: "", email: "" };
+
+/** how each subject reads on the Subject line */
+const SAYS: Record<string, string> = {
+  "Job opportunity": "I want to hire you",
+  "Project via Let's Cook": "I need something built",
+  Collaboration: "Let's build something together",
+  "Something else": "Just saying hello",
+};
+
+const isEmail = (v: string) => /^\S+@\S+\.\S+$/.test(v.trim());
 
 export default function ContactForm() {
   const [state, setState] = useState<State>("idle");
-  const [filled, setFilled] = useState(0);
-  const form = useRef<HTMLFormElement>(null);
+  const [l, setL] = useState<Letter>(EMPTY);
+  const name = useRef<HTMLInputElement>(null);
+  const box = useRef<HTMLDivElement>(null);
 
-  // the Let's Cook section can start the message for them
+  // the Let's Cook section can start the letter for them
   useEffect(() => {
     const take = (e: Event) => {
-      const f = form.current;
-      if (!f) return;
-      const message = f.elements.namedItem("message") as HTMLTextAreaElement;
-      const intent = f.elements.namedItem("intent") as HTMLSelectElement;
-      message.value = (e as CustomEvent<string>).detail;
-      intent.value = "Project via Let's Cook";
-      f.dispatchEvent(new Event("input", { bubbles: true }));
-      (f.elements.namedItem("name") as HTMLInputElement).focus({
-        preventScroll: true,
-      });
+      setState("idle");
+      setL((was) => ({
+        ...was,
+        intent: "Project via Let's Cook",
+        message: (e as CustomEvent<string>).detail,
+      }));
+      // after the sheet is back, if the last mail had just flown
+      window.setTimeout(
+        () => name.current?.focus({ preventScroll: true }),
+        80
+      );
     };
     window.addEventListener("brief", take);
     return () => window.removeEventListener("brief", take);
   }, []);
 
-  // no key configured — send them to email rather than a broken form
-  if (!KEY) {
-    return (
-      <div className="rounded-[16px] border border-line/70 p-8">
-        <p className="text-[15px] font-light leading-[1.7] text-muted">
-          The form is not wired up yet. Email works fine in the meantime.
-        </p>
-        <Link
-          href={`mailto:${EMAIL}`}
-          className="pill-btn pill-solid label-lg mt-6 border border-line text-text"
-        >
-          <span>Email me</span>
-          <span className="arw" aria-hidden>
-            &#8599;
-          </span>
-        </Link>
-      </div>
-    );
-  }
+  const put =
+    (k: keyof Letter) =>
+    (
+      e: React.ChangeEvent<
+        HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+      >
+    ) => {
+      const v = e.target.value;
+      setL((was) => ({ ...was, [k]: v }));
+      if (state === "error") setState("idle");
+    };
 
-  /* count what is filled, without controlling a single input */
-  const measure = (e: React.FormEvent<HTMLFormElement>) => {
-    const data = new FormData(e.currentTarget);
-    const done = ["name", "email", "intent", "message"].filter((k) =>
-      String(data.get(k) ?? "").trim()
-    ).length;
-    setFilled(done);
-  };
+  const left =
+    Number(!isEmail(l.email)) +
+    Number(!l.intent) +
+    Number(!l.message.trim()) +
+    Number(!l.name.trim());
 
   const submit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (state === "sending") return;
 
-    const form = e.currentTarget;
-    const data = new FormData(form);
+    if (!KEY) {
+      const body = `Hi Logesh,
+
+${l.message}
+
+Thank you,
+${l.name}
+${l.email}`;
+      window.location.href = `mailto:${EMAIL}?subject=${encodeURIComponent(
+        SAYS[l.intent]
+      )}&body=${encodeURIComponent(body)}`;
+      return;
+    }
+
+    // hold the space the form took, so the page does not jump when it goes
+    box.current?.style.setProperty(
+      "--tall",
+      `${e.currentTarget.offsetHeight}px`
+    );
+    const data = new FormData(e.currentTarget);
     data.append("access_key", KEY);
     data.append("subject", "New message from your portfolio");
-
     setState("sending");
-
     try {
       const res = await fetch("https://api.web3forms.com/submit", {
         method: "POST",
         body: data,
       });
       const json = await res.json();
-
-      if (json.success) {
-        setState("sent");
-        form.reset();
-        setFilled(0);
-      } else {
-        setState("error");
-      }
+      setState(json.success ? "sent" : "error");
     } catch {
       setState("error");
     }
   };
 
-  /* ── the takeover ──────────────────────────── */
-  if (state === "sent") {
-    return (
-      <div className="sent-panel rounded-[16px] border border-ice/25 p-10 text-center">
-        <svg
-          viewBox="0 0 52 52"
-          width="58"
-          height="58"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          className="mx-auto text-ice"
-          aria-hidden
-        >
-          <circle className="sent-ring" cx="26" cy="26" r="24" pathLength={1} />
-          <path className="sent-tick" d="m15 27 8 8 15-16" pathLength={1} />
-        </svg>
-
-        <h3 className="mt-7 font-display text-[26px] font-semibold uppercase tracking-[0.02em] text-text">
-          Message sent
-        </h3>
-
-        <p className="mx-auto mt-4 max-w-[34ch] text-[15px] font-light leading-[1.75] text-muted">
-          It landed in my inbox. I read everything and reply to what I
-          can — usually within a few days.
-        </p>
-
-        <button
-          type="button"
-          onClick={() => setState("idle")}
-          className="label-lg mt-8 rounded-full border border-line px-[20px] py-[11px] text-muted transition-colors duration-500 hover:border-line-hi hover:text-text"
-        >
-          Send another
-        </button>
-      </div>
-    );
-  }
+  const sent = state === "sent";
 
   return (
-    <form ref={form} onSubmit={submit} onInput={measure}>
-      {/* how far through the form you are — the only progress bar on
-          the site that measures something real */}
-      <div className="mb-8 flex items-center gap-4">
-        <span className="label whitespace-nowrap">
-          {filled} / {FIELDS}
-        </span>
-        <div className="relative h-px flex-1 bg-line">
-          <span
-            className="absolute inset-y-0 left-0 bg-ice transition-[width] duration-700 ease-out"
-            style={{ width: `${(filled / FIELDS) * 100}%` }}
-          />
-        </div>
+    <>
+      <div id="contact-form" ref={box} className="mail">
+        {sent ? (
+          <div className="mail-sheet mail-sent" role="status">
+            <p className="mail-big">It&apos;s on its way, {l.name.trim()}.</p>
+            <p>
+              I read every mail and usually reply within a few days. Look out for
+              it at {l.email.trim()}.
+            </p>
+            <button
+              type="button"
+              onClick={() => {
+                setL(EMPTY);
+                setState("idle");
+              }}
+            >
+              Write another mail
+            </button>
+          </div>
+        ) : (
+          <form onSubmit={submit} className="mail-sheet">
+            {/* honeypot: hidden from people, irresistible to bots */}
+            <input
+              type="checkbox"
+              name="botcheck"
+              tabIndex={-1}
+              autoComplete="off"
+              className="hidden"
+              aria-hidden
+            />
+
+            <div className="mail-head">
+              <p>
+                <span>To</span>
+                <b>Logesh K</b>
+              </p>
+              <label>
+                <span>From</span>
+                <input
+                  name="email"
+                  type="email"
+                  required
+                  maxLength={80}
+                  autoComplete="email"
+                  placeholder="Your email address"
+                  value={l.email}
+                  data-done={isEmail(l.email)}
+                  onChange={put("email")}
+                />
+              </label>
+              <label>
+                <span>Subject</span>
+                <select
+                  name="intent"
+                  required
+                  value={l.intent}
+                  data-done={!!l.intent}
+                  onChange={put("intent")}
+                >
+                  <option value="" disabled>
+                    Choose a subject
+                  </option>
+                  {INTENTS.map((i) => (
+                    <option key={i} value={i}>
+                      {SAYS[i] ?? i}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+
+            <div className="mail-body">
+              <p>Hi Logesh,</p>
+              <textarea
+                name="message"
+                required
+                rows={3}
+                aria-label="Your message"
+                placeholder="Write your message here"
+                value={l.message}
+                data-done={!!l.message.trim()}
+                onChange={put("message")}
+              />
+              <p>Thank you,</p>
+              <input
+                ref={name}
+                name="name"
+                type="text"
+                required
+                maxLength={40}
+                autoComplete="name"
+                aria-label="Your name"
+                placeholder="Your name"
+                value={l.name}
+                data-done={!!l.name.trim()}
+                onChange={put("name")}
+              />
+            </div>
+
+            <div className="mail-go">
+              <p aria-live="polite">
+                {state === "error"
+                  ? "That didn't go through. Please try again, or email me directly."
+                  : left === 0
+                    ? "Ready to send."
+                    : `${left} highlighted ${left === 1 ? "part" : "parts"} left to fill`}
+              </p>
+              <button type="submit" disabled={state === "sending"}>
+                {state === "sending" ? "Sending" : "Send mail"}
+              </button>
+            </div>
+          </form>
+        )}
       </div>
 
-      {/* honeypot — hidden from people, irresistible to bots */}
-      <input
-        type="checkbox"
-        name="botcheck"
-        tabIndex={-1}
-        autoComplete="off"
-        className="hidden"
-        aria-hidden
-      />
-
-      <div className="grid grid-cols-2 gap-5 max-sm:grid-cols-1">
-        <div className="field-group">
-          <label htmlFor="name" className={label}>
-            Name <span className="text-ice">*</span>
-          </label>
-          <input
-            id="name"
-            name="name"
-            type="text"
-            required
-            autoComplete="name"
-            placeholder="Your name"
-            className={field}
-          />
-        </div>
-
-        <div className="field-group">
-          <label htmlFor="email" className={label}>
-            Email <span className="text-ice">*</span>
-          </label>
-          <input
-            id="email"
-            name="email"
-            type="email"
-            required
-            autoComplete="email"
-            placeholder="you@company.com"
-            className={field}
-          />
-        </div>
+      <div className="plane" data-ready={left === 0} data-gone={sent} aria-hidden>
+        <PaperPlane folds={4 - left} />
       </div>
-
-      <div className="field-group mt-5">
-        <label htmlFor="intent" className={label}>
-          What is this about <span className="text-ice">*</span>
-        </label>
-        <select
-          id="intent"
-          name="intent"
-          required
-          defaultValue=""
-          className={`${field} appearance-none`}
-        >
-          <option value="" disabled>
-            Pick one
-          </option>
-          {INTENTS.map((i) => (
-            <option key={i} value={i}>
-              {i}
-            </option>
-          ))}
-        </select>
-      </div>
-
-      <div className="field-group mt-5">
-        <label htmlFor="message" className={label}>
-          Tell me about it <span className="text-ice">*</span>
-        </label>
-        <textarea
-          id="message"
-          name="message"
-          required
-          rows={6}
-          placeholder="What are you trying to build, and what is in the way right now?"
-          className={`${field} resize-none`}
-        />
-      </div>
-
-      <div className="mt-8 flex flex-wrap items-center gap-6">
-        <button
-          type="submit"
-          disabled={state === "sending"}
-          className="pill-btn pill-solid label-lg border border-line px-[30px] py-[16px] text-text disabled:opacity-50"
-        >
-          <span>{state === "sending" ? "Sending" : "Send message"}</span>
-          <span className="arw" aria-hidden>
-            &#8594;
-          </span>
-        </button>
-
-        <p
-          aria-live="polite"
-          className={[
-            "label transition-opacity duration-500",
-            state === "error" ? "opacity-100" : "opacity-0",
-          ].join(" ")}
-        >
-          {state === "error" ? "Something broke. Email me instead." : "\u00A0"}
-        </p>
-      </div>
-
-      <p className="label mt-7 normal-case leading-[1.7] tracking-[0.05em] opacity-60">
-        I read everything and reply to what I can. Your details are never
-        shared or added to any list.
-      </p>
-    </form>
+    </>
   );
 }
