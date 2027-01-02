@@ -14,7 +14,7 @@ export default function Footer() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="overflow-hidden px-(--gut) pb-6 pt-14">
+    <footer className="foot overflow-hidden px-(--gut) pb-6 pt-14">
       <div>
         <div className="flex flex-wrap items-start justify-between gap-10">
           <div>
@@ -37,7 +37,7 @@ export default function Footer() {
             ))}
           </nav>
 
-          <div className="flex flex-wrap gap-x-6 gap-y-3">
+          <div className="foot-social flex flex-wrap gap-x-6 gap-y-3">
             {LIVE_SOCIALS.map((s) => (
               <Link
                 key={s.label}
@@ -56,7 +56,7 @@ export default function Footer() {
           <p className="label">&copy; {year} Logesh K</p>
           <Link
             href={`mailto:${EMAIL}`}
-            className="label transition-colors duration-500 hover:text-text"
+            className="foot-mail label transition-colors duration-500 hover:text-text"
           >
             {EMAIL}
           </Link>

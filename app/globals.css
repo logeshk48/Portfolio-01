@@ -241,7 +241,7 @@ html.lenis body { height: auto; }
 /* ── the story, through the television ────────── */
 .st {
   position: relative;
-  height: calc(var(--len) * 100svh);
+  height: calc(var(--len) * var(--unit, 100svh) + 100svh);
 }
 .st-pin {
   position: sticky;
@@ -1021,6 +1021,43 @@ html.lenis body { height: auto; }
   border-color: rgba(170, 160, 255, 0.16);
   backdrop-filter: blur(18px) saturate(1.5);
   box-shadow: 0 18px 50px -22px rgba(0, 0, 0, 0.9);
+}
+
+/* his face, on screen the whole way down. The head stands a little
+   clear of its frame, the way he does behind the name at the end */
+.site-nav-me {
+  flex: none;
+  width: 42px;
+  height: 42px;
+  margin-right: -6px;
+  border-radius: 50%;
+  background: #453b8f;
+  cursor: pointer;
+  transition: background-color 0.3s linear;
+}
+.site-nav-me span {
+  display: block;
+  height: 100%;
+  /* open at the top, round at the bottom */
+  clip-path: inset(-24px 0 0 0 round 0 0 21px 21px);
+}
+.site-nav-me img {
+  position: relative;
+  top: -11px;
+  left: -1px;
+  width: 44px;
+  max-width: none;
+  height: auto;
+  transition: transform 0.45s var(--ease-slow);
+}
+.site-nav-me:hover {
+  background: #7c5cff;
+}
+.site-nav-me:hover img {
+  transform: translateY(-3px) scale(1.1);
+}
+.site-nav[data-compact="true"] .site-nav-me {
+  margin-left: -16px;
 }
 
 .site-nav-role {
@@ -1830,8 +1867,13 @@ section:has(> div > .scroll-head) {
 .wordmark {
   display: block;
   width: 100%;
-  margin-top: 40px;
+  margin-top: clamp(50px, 7.5vw, 150px);
   overflow: visible;
+}
+.wordmark-btn {
+  display: block;
+  width: 100%;
+  cursor: pointer;
 }
 .wordmark-text {
   font-family: var(--font-display);
@@ -4208,6 +4250,190 @@ section:has(> div > .scroll-head) {
   flex-wrap: wrap;
   justify-content: center;
   gap: 18px;
+}
+
+/* ── phones ───────────────────────────────────
+   One place for what only a phone needs: shorter scenes, type that can
+   be read at arm's length, nothing said twice. */
+@media (max-width: 767px) {
+  .label {
+    font-family: var(--font-sans);
+    font-size: 15px;
+    letter-spacing: 0;
+    text-transform: none;
+    color: #a9a6c8;
+  }
+
+  /* hero: two lines on every phone, which leaves his face clear */
+  .hero-pin h1 > .rise {
+    font-size: 9.2vw;
+    line-height: 0.94;
+    white-space: nowrap;
+  }
+  .hero-rows > div {
+    flex-direction: row;
+    gap: 12px;
+    padding-block: 9px;
+  }
+  .hero-rows > div > .label {
+    width: 76px;
+    padding: 0;
+    line-height: 1.4;
+  }
+  .hero-rows > div > span:last-child {
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.4;
+    color: #cfcce6;
+  }
+  .hero-foot > div {
+    padding-top: 0;
+    border: 0;
+  }
+  .hero-btns {
+    width: 100%;
+  }
+  .hero-btns a {
+    flex: 1;
+    justify-content: center;
+    padding: 15px 8px;
+    font-family: var(--font-sans);
+    font-size: 16px;
+    font-weight: 500;
+    letter-spacing: 0;
+    text-transform: none;
+    white-space: nowrap;
+  }
+  .hero-meter {
+    display: none;
+  }
+
+  /* skills.zip */
+  .zip[data-live="true"] {
+    height: 290svh;
+  }
+  .zip-card-in {
+    padding: 15px 13px 16px;
+  }
+  .zip-chips {
+    gap: 3px 11px;
+  }
+  .zip-chips li {
+    font-size: 14.5px;
+    line-height: 1.35;
+    white-space: normal;
+  }
+  .zip-chips svg {
+    display: none;
+  }
+
+  /* selected work: one row, so it reads as a word */
+  .wt {
+    padding: 96px var(--gut) 56px;
+  }
+  .wt h2 {
+    font-size: 15.4vw;
+  }
+  .wt-row {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+    margin-top: 27vw;
+  }
+  .wt-tile {
+    padding-bottom: 50px;
+  }
+  .wt-letter {
+    height: calc(112 * var(--u));
+    font-size: calc(98 * var(--u));
+  }
+  .wt-cut {
+    height: calc(104 * var(--u));
+  }
+  .wt-cut img {
+    width: calc(var(--wide) * 1.32 * var(--u));
+  }
+  .wt-name {
+    bottom: auto;
+    top: calc(112cqw + 10px);
+    font-size: 15px;
+    line-height: 1.2;
+    text-decoration: none;
+  }
+
+  /* about */
+  .st {
+    --unit: 60svh;
+  }
+  /* said straight away: a phone should not scroll through the dark */
+  .creed-scene {
+    height: auto;
+  }
+  .creed-scene > div {
+    position: relative;
+    height: auto;
+    padding-block: 84px 100px;
+  }
+  .creed-line > span {
+    transform: none;
+    opacity: 1;
+  }
+  .creed-rule {
+    transform: none;
+    margin-top: 32px;
+  }
+  .creed-scene .label {
+    margin-bottom: 22px;
+    font-size: 17px;
+  }
+
+  /* let's cook */
+  .lc-scene {
+    height: 185svh;
+  }
+  .lc-info {
+    gap: 26px;
+    padding-top: 64px;
+  }
+  .lc-list > div {
+    gap: 4px;
+    padding-block: 16px;
+  }
+  .lc-list span {
+    display: none;
+  }
+
+  /* contact and the end */
+  .contact {
+    padding-top: 90px;
+    padding-bottom: 40px;
+  }
+  .contact-direct ul {
+    gap: 4px 14px;
+    font-size: 16px;
+  }
+  .foot {
+    padding-top: 36px;
+  }
+  .foot .label {
+    font-size: 16px;
+  }
+  /* both are a thumb's length above, in Contact */
+  .foot-social,
+  .foot-mail {
+    display: none;
+  }
+  .foot nav {
+    gap: 10px 22px;
+  }
+  .foot > div > div:first-child {
+    gap: 24px;
+  }
+  .foot > div > div:nth-child(2) {
+    margin-top: 24px;
+  }
+  .wordmark {
+    margin-top: 30vw;
+  }
 }
 
 /* ── reduced motion ───────────────────────────── */

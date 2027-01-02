@@ -87,7 +87,9 @@ export default function Story() {
       if (!visible) return;
       const vw = el.clientWidth;
       const vh = window.innerHeight;
-      const y = clamp(-el.getBoundingClientRect().top / vh, 0, TOTAL);
+      // one unit of the story: a window height, or less on a phone
+      const unit = (el.offsetHeight - vh) / TOTAL;
+      const y = clamp(-el.getBoundingClientRect().top / unit, 0, TOTAL);
       const key = y + vw * 10 + vh * 1e5;
       if (key === last) return;
       last = key;
@@ -164,14 +166,17 @@ export default function Story() {
   const jump = (i: number) => {
     const el = root.current;
     if (!el) return;
+    const unit = (el.offsetHeight - window.innerHeight) / TOTAL;
     const y =
-      el.getBoundingClientRect().top + window.scrollY + (IN + EACH * (i + 0.42)) * window.innerHeight;
+      el.getBoundingClientRect().top +
+      window.scrollY +
+      (IN + EACH * (i + 0.42)) * unit;
     if (window.__lenis) window.__lenis.scrollTo(y, { duration: 1.5 });
     else window.scrollTo({ top: y });
   };
 
   return (
-    <div ref={root} className="st" style={{ "--len": TOTAL + 1 } as React.CSSProperties}>
+    <div ref={root} className="st" style={{ "--len": TOTAL } as React.CSSProperties}>
       <div className="st-pin">
         <h2 className="sr-only">From circuits to code</h2>
 

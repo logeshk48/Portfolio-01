@@ -6,7 +6,7 @@
  */
 export default function ScrollMeter() {
   return (
-    <div className="flex items-center gap-4">
+    <div className="hero-meter flex items-center gap-4">
       <span className="label whitespace-nowrap">Scroll</span>
       <div
         className="relative h-px w-[96px] bg-line-hi/60 max-sm:hidden"

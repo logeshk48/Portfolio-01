@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import Link from "next/link";
 
 /**
@@ -31,6 +32,13 @@ function goTo(id: string) {
   if (window.__lenis) window.__lenis.scrollTo(el, { duration: 1.6 });
   else el.scrollIntoView();
   window.history.replaceState(null, "", `#${id}`);
+}
+
+/** his face leads to the name at the very end, where he stands up */
+function goToName() {
+  const end = document.documentElement.scrollHeight;
+  if (window.__lenis) window.__lenis.scrollTo(end, { duration: 2 });
+  else window.scrollTo(0, end);
 }
 
 export default function Nav() {
@@ -109,6 +117,16 @@ export default function Nav() {
   return (
     <header className="site-nav" data-compact={compact}>
       <nav className="site-nav-bar" aria-label="Main">
+        <button
+          type="button"
+          className="site-nav-me"
+          aria-label="See my photos"
+          onClick={goToName}
+        >
+          <span>
+            <Image src="/img/me/face-2.webp" alt="" width={192} height={270} priority />
+          </span>
+        </button>
         <Link
           href="#main"
           onClick={(e) => jump(e, "main")}

@@ -146,7 +146,7 @@ export default function Hero() {
             </p>
 
             <div
-              className="rise mt-6 max-w-[46ch] border-t border-line/70"
+              className="hero-rows rise mt-6 max-w-[46ch] border-t border-line/70"
               style={{ "--d": "990ms" } as React.CSSProperties}
             >
               <div className={specRow}>
@@ -160,7 +160,7 @@ export default function Hero() {
                   >
                     Dataclap
                   </Link>
-                  {", data annotation since June 2024"}
+                  {" — data annotation, since Jun 2024"}
                 </span>
               </div>
               <div className={specRow}>
@@ -174,13 +174,13 @@ export default function Hero() {
                   >
                     LetsCook
                   </Link>
-                  {", websites, apps and AI with my team"}
+                  {" — web, AI agents, automation"}
                 </span>
               </div>
               <div className={specRow}>
                 <span className={specKey}>Trained</span>
                 <span className={specVal}>
-                  B.E. Electronics, then taught myself software
+                  {"B.E. Electronics — then taught myself software"}
                 </span>
               </div>
             </div>
@@ -192,7 +192,7 @@ export default function Hero() {
             className={`${foot} rise`}
             style={{ "--d": "1120ms" } as React.CSSProperties}
           >
-            <div className="flex flex-wrap gap-[10px]" style={fadeOut}>
+            <div className="hero-btns flex flex-wrap gap-[10px]" style={fadeOut}>
               <Link href="#work" className={btnSolid}>
                 <span>See my work</span>
                 <span className="arw" aria-hidden>
